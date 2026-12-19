@@ -3,8 +3,11 @@
 :root {
   /* ==========================================================================
      METAL MAGIC (INDIA) — ARCHITECTURAL HOME-DESIGN SYSTEM
-     Controlled Palette: Warm Ivory, Soft White, Graphite, Deep Charcoal,
-     Metallic Grey, Muted Copper
+     Palette derived from the Metal Magic gear emblem: amber→orange gear,
+     blue→cyan badge, over warm ivory / charcoal architectural neutrals.
+     (The --mm-copper* names are kept for compatibility; they now hold the
+     brand orange, tuned for WCAG AA: white on --mm-copper 4.6:1,
+     --mm-copper-deep on ivory 5.3:1, --mm-copper-light on charcoal 8.6:1.)
      ========================================================================== */
 
   /* Core Controlled Palette */
@@ -14,9 +17,19 @@
   --mm-charcoal: #191B1B;
   --mm-charcoal-deep: #131515;
   --mm-metallic: #A8AAA7;
-  --mm-copper: #B9653D;
-  --mm-copper-deep: #964D2B;
-  --mm-copper-light: #D38660;
+  --mm-copper: #C4520F;
+  --mm-copper-deep: #A8440E;
+  --mm-copper-light: #F7A04E;
+
+  /* Logo Emblem Colours */
+  --mm-amber: #FCB424;
+  --mm-orange: #F0783C;
+  --mm-blue: #246CB4;        /* 4.8:1 on ivory — usable for text */
+  --mm-blue-deep: #1D5E9E;
+  --mm-cyan: #18B4E4;        /* 7.4:1 on charcoal — usable for text on dark */
+  --grad-gear: linear-gradient(120deg, #FCB424 0%, #F7973A 48%, #F0783C 100%);
+  --grad-badge: linear-gradient(120deg, #246CB4 0%, #1F8FD0 55%, #18B4E4 100%);
+  --grad-brand-line: linear-gradient(90deg, #FCB424 0%, #F0783C 42%, #246CB4 78%, #18B4E4 100%);
 
   /* Semantic Surface Tokens */
   --canvas: #F3F0E9;
@@ -31,12 +44,12 @@
   /* Accent & Ink Tokens (WCAG AA/AAA Contrast Calibrated) */
   --primary: #191B1B;
   --primary-hover: #2C2F2F;
-  --accent: #B9653D;
-  --accent-text: #964D2B;
-  --accent-hover: #964D2B;
-  --accent-warm: #D38660;
-  --accent-soft: rgba(185, 101, 61, 0.11);
-  --steel-accent: #3A4B56;
+  --accent: #C4520F;
+  --accent-text: #A8440E;
+  --accent-hover: #A8440E;
+  --accent-warm: #F7A04E;
+  --accent-soft: rgba(196, 82, 15, 0.11);
+  --steel-accent: #1D5E9E;
 
   /* Typography Ink & Hairline Architectural Rules */
   --text-primary: #191B1B;
@@ -182,6 +195,30 @@ body.paused *::after {
     padding-block: var(--space-section);
   }
 
+  @media (max-width: 640px) {
+    .mm-section,
+    .mm-section-lg {
+      padding-block: clamp(3.25rem, 12vw, 4.75rem);
+    }
+
+    .mm-section-sm {
+      padding-block: clamp(2.75rem, 10vw, 3.75rem);
+    }
+
+    .type-hero {
+      font-size: clamp(2.35rem, 10.4vw, 3.15rem);
+    }
+
+    .type-statement,
+    .type-editorial {
+      font-size: clamp(2.05rem, 8.6vw, 2.7rem);
+    }
+
+    .type-section {
+      font-size: clamp(1.75rem, 7.2vw, 2.25rem);
+    }
+  }
+
   .mm-section-sm {
     padding-block: var(--space-section-sm);
   }
@@ -252,8 +289,9 @@ body.paused *::after {
   .editorial-kicker::before {
     content: "";
     width: 1.75rem;
-    height: 1px;
-    background-color: currentColor;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--grad-gear);
     flex-shrink: 0;
   }
 
@@ -272,8 +310,9 @@ body.paused *::after {
   .editorial-kicker-dark::before {
     content: "";
     width: 1.75rem;
-    height: 1px;
-    background-color: currentColor;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--grad-gear);
     flex-shrink: 0;
   }
 
@@ -324,20 +363,30 @@ body.paused *::after {
     background-color: var(--mm-graphite);
     border-color: var(--mm-graphite);
     transform: translateY(-1px);
-    box-shadow: 0 12px 28px -16px rgba(25, 27, 27, 0.5);
+    box-shadow:
+      0 12px 28px -16px rgba(25, 27, 27, 0.5),
+      inset 0 -2px 0 0 var(--mm-orange);
   }
 
   .btn-secondary {
-    background-color: var(--mm-copper);
-    color: #FAFAF8;
-    border: 1px solid var(--mm-copper);
+    background-image: var(--grad-gear);
+    background-size: 160% 100%;
+    background-position: 0% 50%;
+    color: var(--mm-charcoal);
+    border: 1px solid rgba(196, 82, 15, 0.35);
+    transition:
+      background-position 420ms var(--ease-out-expo),
+      color 240ms var(--ease-smooth),
+      border-color 240ms var(--ease-smooth),
+      transform 260ms var(--ease-out-expo),
+      box-shadow 260ms var(--ease-out-expo);
   }
 
   .btn-secondary:hover {
-    background-color: var(--mm-copper-deep);
-    border-color: var(--mm-copper-deep);
+    background-position: 100% 50%;
+    border-color: rgba(196, 82, 15, 0.6);
     transform: translateY(-1px);
-    box-shadow: 0 12px 28px -16px rgba(185, 101, 61, 0.5);
+    box-shadow: 0 14px 30px -14px rgba(240, 120, 60, 0.55);
   }
 
   .btn-ivory {
@@ -420,8 +469,49 @@ body.paused *::after {
   }
 
   .mm-card:hover {
-    border-color: rgba(25, 27, 27, 0.22);
+    border-color: rgba(240, 120, 60, 0.38);
     box-shadow: var(--shadow-card-hover);
+  }
+
+  /* ------------------------------------------------------------------------
+     Section surfaces: layered gradients drawn from the emblem (amber/orange
+     warmth + blue/cyan cool) so light sections are never flat white and dark
+     sections carry depth. Glows are sized in px so tall sections stay subtle.
+     ------------------------------------------------------------------------ */
+  .mm-bg-warm {
+    background-color: #F4EEE4;
+    background-image:
+      radial-gradient(1100px 560px at 0% 0%, rgba(252, 180, 36, 0.16), transparent 62%),
+      radial-gradient(900px 620px at 100% 100%, rgba(36, 108, 180, 0.09), transparent 62%),
+      linear-gradient(180deg, #F7F0E4 0%, #F2ECE3 100%);
+  }
+
+  .mm-bg-mist {
+    background-color: #F1F3F6;
+    background-image:
+      radial-gradient(1000px 520px at 100% 0%, rgba(24, 180, 228, 0.13), transparent 62%),
+      radial-gradient(900px 600px at 0% 100%, rgba(240, 120, 60, 0.09), transparent 62%),
+      linear-gradient(180deg, #EFF3F7 0%, #F5F1EB 100%);
+  }
+
+  .mm-bg-night {
+    background-color: #15181C;
+    background-image:
+      radial-gradient(rgba(243, 240, 233, 0.03) 1px, transparent 0),
+      radial-gradient(900px 520px at 0% 0%, rgba(240, 120, 60, 0.15), transparent 62%),
+      radial-gradient(1000px 640px at 100% 100%, rgba(36, 108, 180, 0.24), transparent 64%),
+      linear-gradient(180deg, #181B20 0%, #121518 100%);
+    background-size: 28px 28px, auto, auto, auto;
+  }
+
+  .mm-bg-graphite {
+    background-color: #1F2226;
+    background-image:
+      radial-gradient(rgba(243, 240, 233, 0.03) 1px, transparent 0),
+      radial-gradient(900px 560px at 100% 0%, rgba(24, 180, 228, 0.14), transparent 62%),
+      radial-gradient(900px 560px at 0% 100%, rgba(252, 180, 36, 0.10), transparent 62%),
+      linear-gradient(180deg, #24272C 0%, #1B1E22 100%);
+    background-size: 28px 28px, auto, auto, auto;
   }
 
   /* Below-the-fold performance deferral (Modern Web Guidance compliant — NEVER use above fold) */
@@ -551,6 +641,7 @@ dialog::backdrop {
 @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
   @media (prefers-reduced-motion: no-preference) {
     .scroll-progress-bar {
+      background: var(--grad-brand-line) !important;
       transform-origin: left center;
       animation: top-scroll-progress linear both;
       animation-timeline: scroll(root);
@@ -673,10 +764,9 @@ dialog::backdrop {
    ============================================================================ */
 .studio-tablist {
   display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  overflow-x: visible;
   scrollbar-width: none;
-  scroll-snap-type: inline proximity;
 }
 
 .studio-tablist::-webkit-scrollbar {
@@ -686,10 +776,16 @@ dialog::backdrop {
 .studio-tab {
   position: relative;
   flex: none;
-  scroll-snap-align: start;
   white-space: nowrap;
   color: var(--mm-metallic);
   transition: color 200ms var(--ease-smooth), background-color 200ms var(--ease-smooth);
+}
+
+@media (max-width: 640px) {
+  .studio-tab {
+    flex: 1 1 calc(50% - 0.25rem);
+    justify-content: center;
+  }
 }
 
 .studio-tab:hover {
@@ -842,6 +938,36 @@ dialog::backdrop {
   background-color: var(--mm-charcoal);
 }
 
+.hero-stage[data-hero-mode="static"][data-nav-theme="ivory"] {
+  min-height: 0;
+  background-color: var(--mm-ivory);
+}
+
+.hero-static-stack {
+  display: flex;
+  flex-direction: column;
+  padding-top: 72px;
+}
+
+.hero-static-visual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  max-height: min(42svh, 360px);
+  overflow: hidden;
+  background-color: #FFFFFF;
+}
+
+.hero-static-copy {
+  padding: 1.1rem var(--container-pad) 1.45rem;
+  background-color: #F1F3F6;
+  background-image:
+    radial-gradient(600px 320px at 100% 0%, rgba(24, 180, 228, 0.12), transparent 62%),
+    linear-gradient(180deg, #F3F5F8 0%, #F6F1EA 100%);
+  border-top: 2px solid transparent;
+  border-image: var(--grad-brand-line) 1;
+}
+
 .hero-stage[data-hero-mode="split"] {
   height: 760vh;
 }
@@ -861,6 +987,12 @@ dialog::backdrop {
   height: auto;
   min-height: 100svh;
   background-color: var(--mm-charcoal);
+}
+
+@media (max-width: 1024px) {
+  .hero-stage[data-hero-mode="static"] {
+    min-height: 0;
+  }
 }
 
 .hero-canvas {
@@ -1242,9 +1374,13 @@ dialog::backdrop {
   position: relative;
   flex: 1;
   width: 100%;
-  background-color: var(--mm-soft-white);
+  background-color: #F1F3F6;
+  background-image:
+    radial-gradient(600px 320px at 100% 0%, rgba(24, 180, 228, 0.12), transparent 62%),
+    linear-gradient(180deg, #F3F5F8 0%, #F6F1EA 100%);
   color: var(--mm-charcoal);
-  border-top: 1px solid var(--border-subtle);
+  border-top: 2px solid transparent;
+  border-image: var(--grad-brand-line) 1;
   padding: 1.15rem 1.25rem 1.35rem;
   display: flex;
   flex-direction: column;
@@ -1257,4 +1393,179 @@ dialog::backdrop {
   stroke-dashoffset: calc(126 * (1 - var(--ld, 0)));
   transform: rotate(-90deg);
   transform-origin: center;
+}
+
+/* ── 03 · Collection cards ─────────────────────────────────────────────── */
+.mm-collection-card {
+  position: relative;
+  background-color: #FAFAF8;
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  overflow: hidden;
+  transition:
+    transform 420ms var(--ease-out-expo),
+    box-shadow 420ms var(--ease-out-expo),
+    border-color 260ms var(--ease-smooth);
+}
+
+/* Copper rule that draws across the top edge on hover/focus */
+.mm-collection-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 5;
+  background-color: var(--mm-copper);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 520ms var(--ease-out-expo);
+}
+
+.mm-collection-card:hover,
+.mm-collection-card:focus-within {
+  border-color: rgba(25, 27, 27, 0.22);
+  box-shadow: var(--shadow-editorial-hover);
+  transform: translateY(-4px);
+}
+
+.mm-collection-card:hover::before,
+.mm-collection-card:focus-within::before {
+  transform: scaleX(1);
+}
+
+.mm-collection-stage {
+  transition: background-color 600ms var(--ease-smooth);
+}
+
+.mm-collection-plate {
+  transition: translate 600ms var(--ease-out-expo), scale 600ms var(--ease-out-expo);
+}
+
+.mm-collection-card:hover .mm-collection-plate {
+  translate: 0 -10px;
+  scale: 1.04;
+}
+
+.mm-collection-spotlight {
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  transition: opacity 400ms var(--ease-smooth);
+}
+
+.mm-collection-card:hover .mm-collection-spotlight {
+  opacity: 1;
+}
+
+.mm-collection-floor {
+  background: radial-gradient(closest-side, rgba(25, 27, 27, 0.22), transparent);
+  filter: blur(4px);
+  transition: transform 600ms var(--ease-out-expo), opacity 600ms var(--ease-smooth);
+}
+
+.mm-collection-card:hover .mm-collection-floor {
+  transform: translateX(-50%) scale(0.86);
+  opacity: 0.65;
+}
+
+.mm-collection-ruler {
+  background-color: rgba(25, 27, 27, 0.28);
+}
+
+.mm-collection-ruler::before,
+.mm-collection-ruler::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  width: 7px;
+  height: 1px;
+  background-color: currentColor;
+  color: rgba(25, 27, 27, 0.5);
+}
+
+.mm-collection-ruler::before { top: 0; }
+.mm-collection-ruler::after { bottom: 0; }
+
+/* Copper fill that draws up the ruler */
+.mm-collection-ruler {
+  background-image: linear-gradient(var(--mm-copper), var(--mm-copper));
+  background-repeat: no-repeat;
+  background-position: bottom;
+  background-size: 100% 0%;
+  transition: background-size 700ms var(--ease-out-expo);
+}
+
+.mm-collection-card:hover .mm-collection-ruler,
+.mm-collection-card:focus-within .mm-collection-ruler {
+  background-size: 100% 100%;
+}
+
+.mm-collection-cta-icon {
+  transition: transform 320ms var(--ease-out-expo);
+}
+
+.mm-collection-cta:hover .mm-collection-cta-icon,
+.mm-collection-card:focus-within .mm-collection-cta:focus-visible .mm-collection-cta-icon {
+  transform: translate(2px, -2px);
+}
+
+/* Spec reveal: always visible on touch; slides in on hover/focus for fine pointers */
+@media (hover: hover) and (pointer: fine) {
+  .mm-collection-reveal {
+    transform: translateY(100%);
+    transition: transform 480ms var(--ease-out-expo);
+  }
+
+  .mm-collection-reveal dl > div {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 320ms var(--ease-smooth), transform 420ms var(--ease-out-expo);
+  }
+
+  .mm-collection-card:hover .mm-collection-reveal,
+  .mm-collection-card:focus-within .mm-collection-reveal {
+    transform: translateY(0);
+  }
+
+  .mm-collection-card:hover .mm-collection-reveal dl > div,
+  .mm-collection-card:focus-within .mm-collection-reveal dl > div {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .mm-collection-card:hover .mm-collection-reveal dl > div:nth-child(2) { transition-delay: 60ms; }
+  .mm-collection-card:hover .mm-collection-reveal dl > div:nth-child(3) { transition-delay: 120ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-collection-card,
+  .mm-collection-card::before,
+  .mm-collection-plate,
+  .mm-collection-floor,
+  .mm-collection-ruler,
+  .mm-collection-reveal,
+  .mm-collection-reveal dl > div {
+    transition: none !important;
+  }
+
+  .mm-collection-card:hover,
+  .mm-collection-card:focus-within {
+    transform: none;
+  }
+
+  .mm-collection-card:hover .mm-collection-plate {
+    translate: none;
+    scale: none;
+  }
+}
+
+.mm-collection-tint {
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.35) 30%, transparent 62%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.35) 30%, transparent 62%);
+  transition: background-color 600ms var(--ease-smooth);
+}
+
+/* Feather the studio plate's edges into the stage so no photo rectangle shows */
+.mm-collection-photo {
+  -webkit-mask-image: radial-gradient(ellipse 62% 64% at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 64% at 50% 50%, #000 62%, transparent 100%);
 }

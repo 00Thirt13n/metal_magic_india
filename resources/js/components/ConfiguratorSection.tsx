@@ -40,6 +40,13 @@ interface ConfiguratorSectionProps {
     config: SelectedConfig;
     onChangeConfig: (patch: Partial<SelectedConfig>) => void;
     onLockInAndQuote: () => void;
+    /**
+     * Product-detail usage: pin the studio to `config.modelId`, hide the
+     * proportion picker and the spec-sheet link (the user is already on it).
+     */
+    lockModel?: boolean;
+    kicker?: string;
+    heading?: React.ReactNode;
 }
 
 function detectWebGLSupport(): boolean {
@@ -164,6 +171,9 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
     config,
     onChangeConfig,
     onLockInAndQuote,
+    lockModel = false,
+    kicker = '06 · Interactive 3D Studio',
+    heading,
 }) => {
     const { reducedMotion, ambientPaused } = useMotionContext();
     const { addItem } = useQuoteBag();
@@ -366,7 +376,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
             ariaLabelledby="configurator-heading"
             navTheme="dark"
             deferred
-            className="bg-[#191B1B] text-[#FAFAF8] mm-section border-t border-[var(--border-dark-subtle)] mm-dark-surface-grain"
+            className="mm-bg-night text-[#FAFAF8] mm-section border-t border-[var(--border-dark-subtle)]"
         >
             <div ref={containerRef} className="mm-container">
                 {/* Flagship Studio Header */}
@@ -375,16 +385,20 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                     className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-10 pb-9 border-b border-[var(--border-dark-subtle)]"
                 >
                     <div className="lg:col-span-7 space-y-4">
-                        <span className="editorial-kicker-dark">06 · Interactive 3D Studio</span>
+                        <span className="editorial-kicker-dark">{kicker}</span>
                         <h2
                             id="configurator-heading"
                             className="type-editorial text-[#FAFAF8]"
                             style={{ maxWidth: '17ch' }}
                         >
-                            Inspect Every Fold{' '}
-                            <span className="italic font-normal text-[#F3F0E9]/85">
-                                Before You Mount.
-                            </span>
+                            {heading ?? (
+                                <>
+                                    Inspect Every Fold{' '}
+                                    <span className="italic font-normal text-[#F3F0E9]/85">
+                                        Before You Mount.
+                                    </span>
+                                </>
+                            )}
                         </h2>
                     </div>
 
@@ -579,7 +593,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                                     aria-hidden="true"
                                     className="pointer-events-none hidden sm:inline-flex items-center gap-2 absolute top-3.5 left-3.5 chip bg-[#191B1B]/82 backdrop-blur-sm text-[#F3F0E9] border border-white/14"
                                 >
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#B9653D]" />
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#C4520F]" />
                                     <span>
                                         {studioMode === 'overview' && 'Drag to Orbit · Scroll to Zoom'}
                                         {studioMode === 'construction' &&
@@ -616,7 +630,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                                             data-camera-view={preset.id}
                                             className={`px-2.5 py-1.5 rounded-[2px] font-mono-tech text-[10px] uppercase tracking-[0.1em] cursor-pointer transition-colors ${
                                                 cameraView === preset.id
-                                                    ? 'bg-[#B9653D] text-[#FAFAF8]'
+                                                    ? 'bg-[#C4520F] text-[#FAFAF8]'
                                                     : 'text-[var(--mm-metallic)] hover:text-[#FAFAF8] hover:bg-white/8'
                                             }`}
                                         >
@@ -820,7 +834,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                                                     onClick={() => setExplodeProgress(btn.val)}
                                                     className={`px-3 py-1.5 rounded-[2px] font-mono-tech text-[10px] uppercase tracking-[0.1em] border cursor-pointer transition-colors ${
                                                         Math.abs(explodeProgress - btn.val) < 0.15
-                                                            ? 'bg-[#B9653D] text-[#FAFAF8] border-[#B9653D]'
+                                                            ? 'bg-[#C4520F] text-[#FAFAF8] border-[#C4520F]'
                                                             : 'bg-[#191B1B] text-[var(--mm-metallic)] border-[var(--border-dark-subtle)] hover:text-[#FAFAF8]'
                                                     }`}
                                                 >
@@ -909,7 +923,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                                                 data-testid="studio-airflow-btn"
                                                 className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] text-[10px] font-mono-tech uppercase tracking-[0.1em] border cursor-pointer transition-colors ${
                                                     airflowXray
-                                                        ? 'bg-[#B9653D] text-[#FAFAF8] border-[#B9653D]'
+                                                        ? 'bg-[#C4520F] text-[#FAFAF8] border-[#C4520F]'
                                                         : 'bg-[#191B1B] text-[var(--mm-metallic)] border-[var(--border-dark-subtle)] hover:text-[#FAFAF8]'
                                                 }`}
                                             >
@@ -1044,7 +1058,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                                                 data-testid="studio-compare-bulky"
                                                 className={`px-3 py-2 rounded-[2px] font-mono-tech text-[10px] uppercase tracking-[0.08em] border cursor-pointer transition-colors ${
                                                     compareBulkyRack
-                                                        ? 'bg-[#B9653D] text-[#FAFAF8] border-[#B9653D]'
+                                                        ? 'bg-[#C4520F] text-[#FAFAF8] border-[#C4520F]'
                                                         : 'bg-[#191B1B] text-[var(--mm-metallic)] border-[var(--border-dark-subtle)]'
                                                 }`}
                                             >
@@ -1127,7 +1141,40 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                     {/* Right 4 Columns: Sleek Graphite Specification & Live Pricing Rail */}
                     <div className="lg:col-span-4 border border-[var(--border-dark-subtle)] rounded-[2px] p-5 sm:p-6 flex flex-col justify-between gap-6 bg-[#252727]">
                         <div className="space-y-5">
-                            {/* 01 Proportion Selector */}
+                            {/* 01 Proportion Selector (or pinned model summary on product pages) */}
+                            {lockModel ? (
+                                <div
+                                    data-testid="studio-locked-model"
+                                    className="rounded-[2px] border border-[var(--border-dark-subtle)] bg-[#191B1B] p-4"
+                                >
+                                    <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--mm-copper-light)]">
+                                        {productMeta.editionCode} · {productMeta.subtitle}
+                                    </div>
+                                    <div className="mt-1.5 flex items-baseline justify-between gap-3">
+                                        <span className="font-display text-2xl font-medium text-[#FAFAF8] leading-tight">
+                                            {selectedModel.name}
+                                        </span>
+                                        <span className="font-mono-tech text-[11px] text-[var(--mm-metallic)] shrink-0">
+                                            {selectedModel.shelves_count} tiers
+                                        </span>
+                                    </div>
+                                    <dl className="mt-3 grid grid-cols-2 gap-2 font-mono-tech text-[10px]">
+                                        <div>
+                                            <dt className="uppercase text-[var(--mm-metallic)]">Capacity</dt>
+                                            <dd className="text-[#FAFAF8] mt-0.5">
+                                                {selectedModel.pair_capacity} pairs
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="uppercase text-[var(--mm-metallic)]">H × W × D</dt>
+                                            <dd className="text-[#FAFAF8] mt-0.5">
+                                                {selectedModel.height_mm}×{selectedModel.width_mm}×
+                                                {selectedModel.depth_mm}
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                </div>
+                            ) : (
                             <fieldset className="border-0 p-0 m-0">
                                 <legend className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--mm-copper-light)] mb-2.5">
                                     01 · Proportion &amp; Capacity
@@ -1163,7 +1210,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                                                 <div
                                                     className={`font-mono-tech text-xs font-semibold mt-1.5 ${
                                                         active
-                                                            ? 'text-[#964D2B]'
+                                                            ? 'text-[#A8440E]'
                                                             : 'text-[var(--mm-copper-light)]'
                                                     }`}
                                                 >
@@ -1174,11 +1221,12 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                                     })}
                                 </div>
                             </fieldset>
+                            )}
 
                             {/* 02 Powder-Coat Finish */}
                             <fieldset className="border-0 p-0 m-0">
                                 <legend className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--mm-copper-light)] mb-2.5">
-                                    02 · Oven-Baked Finish
+                                    {lockModel ? '01' : '02'} · Oven-Baked Finish
                                 </legend>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
                                     {finishes.map((finish) => {
@@ -1221,7 +1269,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                                                 <span
                                                     className={`font-mono-tech text-[10px] shrink-0 ${
                                                         active
-                                                            ? 'text-[#964D2B]'
+                                                            ? 'text-[#A8440E]'
                                                             : 'text-[var(--mm-metallic)]'
                                                     }`}
                                                 >
@@ -1238,7 +1286,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                             {/* 03 Wall Fastener Kit */}
                             <fieldset className="border-0 p-0 m-0">
                                 <legend className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--mm-copper-light)] mb-2">
-                                    03 · Wall Surface (Free Anchor Kit)
+                                    {lockModel ? '02' : '03'} · Wall Surface (Free Anchor Kit)
                                 </legend>
                                 <div className="grid grid-cols-3 gap-1.5">
                                     {(
@@ -1253,7 +1301,7 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                                                 aria-pressed={active}
                                                 className={`px-2 py-2 rounded-[2px] text-[10.5px] font-medium border cursor-pointer transition-colors text-center ${
                                                     active
-                                                        ? 'bg-[#B9653D] text-[#FAFAF8] border-[#B9653D]'
+                                                        ? 'bg-[#C4520F] text-[#FAFAF8] border-[#C4520F]'
                                                         : 'bg-[#191B1B] text-[var(--mm-metallic)] border-[var(--border-dark-subtle)] hover:text-[#FAFAF8]'
                                                 }`}
                                             >
@@ -1360,12 +1408,14 @@ export const ConfiguratorSection: React.FC<ConfiguratorSectionProps> = ({
                                     />
                                     <span>48h Mumbai dispatch</span>
                                 </span>
-                                <Link
-                                    href={`/products/${selectedModel.slug}`}
-                                    className="font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-[#FAFAF8] hover:text-[var(--mm-copper-light)] no-underline transition-colors"
-                                >
-                                    Full Spec Sheet →
-                                </Link>
+                                {!lockModel && (
+                                    <Link
+                                        href={`/products/${selectedModel.slug}`}
+                                        className="font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-[#FAFAF8] hover:text-[var(--mm-copper-light)] no-underline transition-colors"
+                                    >
+                                        Full Spec Sheet →
+                                    </Link>
+                                )}
                             </div>
                         </div>
                     </div>

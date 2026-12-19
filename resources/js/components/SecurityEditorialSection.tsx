@@ -88,7 +88,7 @@ export const SecurityEditorialSection: React.FC = () => {
             id="security-showcase"
             ariaLabelledby="security-showcase-heading"
             navTheme="dark"
-            className="bg-[#181A1C] text-[var(--text-on-dark)] py-20 lg:py-28 px-4 sm:px-8 lg:px-12 border-t border-[var(--border-dark-subtle)]"
+            className="mm-bg-night text-[var(--text-on-dark)] py-20 lg:py-28 px-4 sm:px-8 lg:px-12 border-t border-[var(--border-dark-subtle)]"
         >
             <div className="max-w-7xl mx-auto">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">

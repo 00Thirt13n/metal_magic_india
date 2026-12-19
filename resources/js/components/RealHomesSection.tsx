@@ -115,7 +115,7 @@ export const RealHomesSection: React.FC<RealHomesSectionProps> = ({
             ariaLabelledby="real-homes-heading"
             navTheme="ivory"
             deferred
-            className="bg-[#F3F0E9] text-[#191B1B] mm-section border-t border-[var(--border-subtle)]"
+            className="mm-bg-warm text-[#191B1B] mm-section border-t border-[var(--border-subtle)]"
         >
             <div className="mm-container">
                 {/* Editorial Header */}
@@ -143,80 +143,16 @@ export const RealHomesSection: React.FC<RealHomesSectionProps> = ({
                             corridors, flush steel architecture adapts quietly to modern Indian
                             interiors.
                         </p>
-                        <div className="md:hidden font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#964D2B]">
-                            Swipe horizontally to explore spaces →
-                        </div>
                     </div>
                 </MotionReveal>
 
-                {/* MOBILE (< 768px): Dedicated Touch Horizontal Lookbook Snap Reel */}
-                <div className="md:hidden mm-snap-reel gap-4 -mx-[var(--container-pad)] px-[var(--container-pad)] pb-2">
-                    {spaces.map((space) => (
-                        <article
-                            key={space.id}
-                            className="snap-center shrink-0 w-[86vw] bg-[#FAFAF8] border border-[var(--border-subtle)] rounded-[2px] overflow-hidden flex flex-col"
-                        >
-                            <div className="relative overflow-hidden bg-[#E1DBD0]">
-                                <img
-                                    src={space.image}
-                                    alt={space.alt}
-                                    width={1600}
-                                    height={900}
-                                    loading="lazy"
-                                    className="w-full aspect-[16/10] object-cover"
-                                />
-                                <span className="absolute top-3 left-3 chip bg-[#191B1B]/86 text-[#FAFAF8]">
-                                    {space.index} / 04 · {space.modelBadge}
-                                </span>
-                            </div>
-
-                            <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                                <div className="space-y-1.5">
-                                    <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#964D2B]">
-                                        {space.environment}
-                                    </span>
-                                    <h3 className="font-display text-2xl font-medium text-[#191B1B] leading-snug">
-                                        {space.title}
-                                    </h3>
-                                    <p className="text-xs text-[#4D5150] leading-relaxed">
-                                        {space.description}
-                                    </p>
-                                </div>
-                                <div className="flex items-center gap-2.5 pt-2 border-t border-[var(--border-subtle)]">
-                                    <Link
-                                        href={`/products/${space.modelSlug}`}
-                                        className="btn btn-primary flex-1 text-[10.5px] py-2.5 px-3"
-                                    >
-                                        <span>Explore</span>
-                                        <ArrowRight className="w-3 h-3" aria-hidden="true" />
-                                    </Link>
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            handleLoadInStudio(space.modelSlug, space.finishSlug)
-                                        }
-                                        className="btn btn-ghost-light text-[10.5px] py-2.5 px-3"
-                                    >
-                                        <Box
-                                            className="w-3.5 h-3.5 text-[#B9653D]"
-                                            aria-hidden="true"
-                                        />
-                                        <span>3D</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </article>
-                    ))}
-                </div>
-
-                {/* DESKTOP & TABLET (>= 768px): Asymmetric Architectural Lookbook Spread */}
-                <div className="hidden md:grid grid-cols-12 gap-7 lg:gap-9">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-7 lg:gap-9">
                     {spaces.map((space, idx) => (
                         <MotionReveal
                             key={space.id}
                             direction="up"
                             delay={(idx % 2) * 0.08}
-                            className={`col-span-6 ${space.desktopSpan}`}
+                            className={`md:col-span-6 ${space.desktopSpan}`}
                         >
                             <article className="group h-full flex flex-col bg-[#FAFAF8] border border-[var(--border-subtle)] rounded-[2px] overflow-hidden hover:border-[#191B1B]/25 transition-all duration-300">
                                 <div className="relative overflow-hidden bg-[#E1DBD0]">
@@ -228,17 +164,17 @@ export const RealHomesSection: React.FC<RealHomesSectionProps> = ({
                                         loading="lazy"
                                         className={`w-full ${space.aspectClass} object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]`}
                                     />
-                                    <span className="absolute top-4 left-4 chip bg-[#191B1B]/86 text-[#FAFAF8] backdrop-blur-xs">
+                                    <span className="absolute top-3 left-3 sm:top-4 sm:left-4 chip bg-[#191B1B]/86 text-[#FAFAF8] backdrop-blur-xs">
                                         {space.index} · {space.modelBadge}
                                     </span>
-                                    <span className="absolute bottom-4 right-4 font-mono-tech text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 bg-[#FAFAF8]/92 text-[#191B1B] rounded-[2px]">
+                                    <span className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 font-mono-tech text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 bg-[#FAFAF8]/92 text-[#191B1B] rounded-[2px]">
                                         {space.dims}
                                     </span>
                                 </div>
 
-                                <div className="p-6 lg:p-8 flex-1 flex flex-col justify-between gap-5">
+                                <div className="p-5 sm:p-6 lg:p-8 flex-1 flex flex-col justify-between gap-5">
                                     <div className="space-y-2">
-                                        <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#964D2B]">
+                                        <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#A8440E]">
                                             {space.environment}
                                         </span>
                                         <h3 className="type-card text-[#191B1B]">{space.title}</h3>
@@ -250,7 +186,7 @@ export const RealHomesSection: React.FC<RealHomesSectionProps> = ({
                                     <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--border-subtle)]">
                                         <Link
                                             href={`/products/${space.modelSlug}`}
-                                            className="mm-link-underline text-[#191B1B] hover:text-[#964D2B]"
+                                            className="mm-link-underline text-[#191B1B] hover:text-[#A8440E]"
                                         >
                                             <span>Inspect Model</span>
                                             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -263,7 +199,7 @@ export const RealHomesSection: React.FC<RealHomesSectionProps> = ({
                                             className="inline-flex items-center gap-1.5 font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[#4D5150] hover:text-[#191B1B] cursor-pointer transition-colors"
                                         >
                                             <Box
-                                                className="w-3.5 h-3.5 text-[#B9653D]"
+                                                className="w-3.5 h-3.5 text-[#C4520F]"
                                                 aria-hidden="true"
                                             />
                                             <span>Load in 3D Studio</span>

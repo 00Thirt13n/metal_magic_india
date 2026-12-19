@@ -310,6 +310,13 @@ export function formatFrameNumber(index: number): string {
     return String(clamp(Math.round(index), 1, 300)).padStart(3, '0');
 }
 
+/** Trade / volume discount rule shared by the single-cabinet and Quote Bag estimates. */
+export function volumeDiscountPercent(quantity: number, buyerType: BuyerType): number {
+    if (quantity >= 10 || (buyerType === 'bulk_dealer' && quantity >= 5)) return 12;
+    if (quantity >= 5 || (buyerType === 'interior_designer' && quantity >= 3)) return 6;
+    return 0;
+}
+
 export function estimateFactoryPrice(
     model: ProductModel,
     finish: ProductFinish,
@@ -320,12 +327,7 @@ export function estimateFactoryPrice(
     const unitPrice = Math.max(0, model.base_price_inr + finish.price_delta_inr);
     const subtotal = unitPrice * safeQuantity;
 
-    let discountPercent = 0;
-    if (safeQuantity >= 10 || (buyerType === 'bulk_dealer' && safeQuantity >= 5)) {
-        discountPercent = 12;
-    } else if (safeQuantity >= 5 || (buyerType === 'interior_designer' && safeQuantity >= 3)) {
-        discountPercent = 6;
-    }
+    const discountPercent = volumeDiscountPercent(safeQuantity, buyerType);
 
     const discountInr = Math.round(subtotal * (discountPercent / 100));
     return {

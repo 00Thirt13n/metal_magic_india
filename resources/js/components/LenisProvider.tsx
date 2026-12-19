@@ -9,6 +9,8 @@ interface MotionContextValue {
     reducedMotion: boolean;
     ambientPaused: boolean;
     toggleAmbientPaused: () => void;
+    /** Freeze page scrolling (Lenis + native), e.g. while a full-screen overlay is shown. */
+    setScrollLocked: (locked: boolean) => void;
     scrollToTarget: (target: string | number | HTMLElement, options?: { offset?: number; immediate?: boolean }) => void;
 }
 
@@ -16,6 +18,7 @@ const MotionContext = createContext<MotionContextValue>({
     reducedMotion: false,
     ambientPaused: false,
     toggleAmbientPaused: () => {},
+    setScrollLocked: () => {},
     scrollToTarget: () => {},
 });
 
@@ -27,6 +30,8 @@ interface LenisProviderProps {
 
 export const LenisProvider: React.FC<LenisProviderProps> = ({ children }) => {
     const lenisRef = useRef<Lenis | null>(null);
+    // Children's effects run before ours, so a lock can be requested before Lenis exists.
+    const scrollLockedRef = useRef(false);
     const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
         if (typeof window === 'undefined') return false;
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -82,6 +87,7 @@ export const LenisProvider: React.FC<LenisProviderProps> = ({ children }) => {
         });
 
         lenisRef.current = lenis;
+        if (scrollLockedRef.current) lenis.stop();
         lenis.on('scroll', ScrollTrigger.update);
 
         const tickerCallback = (timeSeconds: number) => {
@@ -101,6 +107,17 @@ export const LenisProvider: React.FC<LenisProviderProps> = ({ children }) => {
 
     const toggleAmbientPaused = useCallback(() => {
         setAmbientPaused((prev) => !prev);
+    }, []);
+
+    const setScrollLocked = useCallback((locked: boolean) => {
+        scrollLockedRef.current = locked;
+        if (typeof document !== 'undefined') {
+            document.documentElement.style.overflow = locked ? 'hidden' : '';
+        }
+        if (lenisRef.current) {
+            if (locked) lenisRef.current.stop();
+            else lenisRef.current.start();
+        }
     }, []);
 
     const scrollToTarget = useCallback(
@@ -149,6 +166,7 @@ export const LenisProvider: React.FC<LenisProviderProps> = ({ children }) => {
                 reducedMotion,
                 ambientPaused,
                 toggleAmbientPaused,
+                setScrollLocked,
                 scrollToTarget,
             }}
         >

@@ -35,7 +35,7 @@ export const EditorialProblemSection: React.FC<EditorialProblemSectionProps> = (
             id="the-problem"
             ariaLabelledby="problem-heading"
             navTheme="ivory"
-            className="bg-[#F3F0E9] text-[#191B1B] mm-section border-t border-[var(--border-subtle)]"
+            className="mm-bg-warm text-[#191B1B] mm-section border-t border-[var(--border-subtle)]"
         >
             <div className="mm-container">
                 {/* Editorial Magazine Opening Header */}
@@ -60,7 +60,7 @@ export const EditorialProblemSection: React.FC<EditorialProblemSectionProps> = (
                         delay={0.08}
                         className="lg:col-span-4 lg:border-l lg:border-[var(--border-subtle)] lg:pl-8 space-y-2"
                     >
-                        <div className="font-display text-5xl sm:text-6xl font-medium text-[#B9653D] leading-none">
+                        <div className="font-display text-5xl sm:text-6xl font-medium text-[#C4520F] leading-none">
                             360<span className="text-2xl font-mono-tech ml-1">mm</span>
                         </div>
                         <p className="text-xs sm:text-sm text-[#4D5150] leading-relaxed">
@@ -100,7 +100,7 @@ export const EditorialProblemSection: React.FC<EditorialProblemSectionProps> = (
                         <div className="divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)]">
                             {ENTRYWAY_FRICTIONS.map((item) => (
                                 <div key={item.index} className="py-5 sm:py-6 flex items-baseline gap-5">
-                                    <span className="font-mono-tech text-xs text-[#964D2B] shrink-0">
+                                    <span className="font-mono-tech text-xs text-[#A8440E] shrink-0">
                                         {item.index}
                                     </span>
                                     <div className="space-y-1.5">
@@ -129,12 +129,12 @@ export const EditorialProblemSection: React.FC<EditorialProblemSectionProps> = (
                                 <span className="text-[#191B1B] font-medium">
                                     Metal Magic Wall-Mounted
                                 </span>
-                                <span className="text-[#964D2B] font-medium">
+                                <span className="text-[#A8440E] font-medium">
                                     152 mm · 58% Slimmer
                                 </span>
                             </div>
                             <div className="h-2.5 w-full bg-[#E1DBD0] rounded-full overflow-hidden">
-                                <div className="h-full bg-[#B9653D] w-[30%]" />
+                                <div className="h-full bg-[#C4520F] w-[30%]" />
                             </div>
                         </div>
 
@@ -145,7 +145,7 @@ export const EditorialProblemSection: React.FC<EditorialProblemSectionProps> = (
                                     e.preventDefault();
                                     scrollToTarget('#the-transformation');
                                 }}
-                                className="mm-link-underline text-[#191B1B] hover:text-[#964D2B]"
+                                className="mm-link-underline text-[#191B1B] hover:text-[#A8440E]"
                             >
                                 <span>See the Entrance Transformation</span>
                                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

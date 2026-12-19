@@ -115,7 +115,7 @@ export const TrustConfidenceSection: React.FC<TrustConfidenceSectionProps> = ({
             ariaLabelledby="trust-confidence-heading"
             navTheme="white"
             deferred
-            className="bg-[#FAFAF8] text-[#191B1B] mm-section border-t border-[var(--border-subtle)]"
+            className="mm-bg-mist text-[#191B1B] mm-section border-t border-[var(--border-subtle)]"
         >
             <div className="mm-container space-y-20 lg:space-y-24">
                 {/* Part A: Honest Mumbai Factory Credibility & Direct Support */}
@@ -149,7 +149,7 @@ export const TrustConfidenceSection: React.FC<TrustConfidenceSectionProps> = ({
                                     href={whatsappHref}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="mm-link-underline text-[#191B1B] hover:text-[#964D2B]"
+                                    className="mm-link-underline text-[#191B1B] hover:text-[#A8440E]"
                                 >
                                     <span>WhatsApp Factory Desk</span>
                                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -177,14 +177,14 @@ export const TrustConfidenceSection: React.FC<TrustConfidenceSectionProps> = ({
                                 >
                                     <div className="space-y-4">
                                         <div className="flex items-center justify-between">
-                                            <span className="w-9 h-9 rounded-[2px] bg-[#F3F0E9] border border-[var(--border-subtle)] inline-flex items-center justify-center text-[#B9653D]">
+                                            <span className="w-9 h-9 rounded-[2px] bg-[#F3F0E9] border border-[var(--border-subtle)] inline-flex items-center justify-center text-[#C4520F]">
                                                 <Icon className="w-4 h-4" aria-hidden="true" />
                                             </span>
                                             <span className="font-mono-tech text-[10.5px] text-[#6C706E]">
                                                 {pillar.index}
                                             </span>
                                         </div>
-                                        <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#964D2B]">
+                                        <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#A8440E]">
                                             {pillar.kicker}
                                         </div>
                                         <h3 className="font-display text-2xl font-medium text-[#191B1B] leading-snug">
@@ -211,7 +211,7 @@ export const TrustConfidenceSection: React.FC<TrustConfidenceSectionProps> = ({
                         </div>
                         <Link
                             href="/policies#installation"
-                            className="mm-link-underline text-[#191B1B] hover:text-[#964D2B] self-start sm:self-auto"
+                            className="mm-link-underline text-[#191B1B] hover:text-[#A8440E] self-start sm:self-auto"
                         >
                             <span>Full Mounting Guide</span>
                             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -224,7 +224,7 @@ export const TrustConfidenceSection: React.FC<TrustConfidenceSectionProps> = ({
                                 key={item.step}
                                 className="pt-5 border-t border-[#191B1B]/22 space-y-2.5"
                             >
-                                <span className="font-mono-tech text-xs text-[#B9653D] block">
+                                <span className="font-mono-tech text-xs text-[#C4520F] block">
                                     STEP {item.step}
                                 </span>
                                 <h4 className="font-display text-2xl font-medium text-[#191B1B] leading-snug">
@@ -245,7 +245,7 @@ export const TrustConfidenceSection: React.FC<TrustConfidenceSectionProps> = ({
                             <Building2 className="w-5 h-5" aria-hidden="true" />
                         </div>
                         <div className="space-y-1.5">
-                            <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#964D2B] block">
+                            <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#A8440E] block">
                                 Architects · Interior Studios · Housing Societies
                             </span>
                             <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#191B1B] leading-snug">

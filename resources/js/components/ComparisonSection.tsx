@@ -51,7 +51,7 @@ export const ComparisonSection: React.FC = () => {
             id="compare"
             ariaLabelledby="compare-heading"
             navTheme="ivory"
-            className="bg-[var(--canvas)] text-[var(--text-primary)] py-20 lg:py-28 px-4 sm:px-8 lg:px-12 border-t border-[var(--border-subtle)]"
+            className="mm-bg-warm text-[var(--text-primary)] py-20 lg:py-28 px-4 sm:px-8 lg:px-12 border-t border-[var(--border-subtle)]"
         >
             <div className="max-w-7xl mx-auto">
                 <MotionReveal

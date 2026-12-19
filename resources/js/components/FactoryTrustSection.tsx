@@ -70,7 +70,7 @@ export const FactoryTrustSection: React.FC<FactoryTrustSectionProps> = ({
             id="factory-standards"
             ariaLabelledby="factory-trust-heading"
             navTheme="dark"
-            className="isolate bg-[var(--canvas-dark)] text-[var(--text-on-dark)] py-20 lg:py-28 px-4 sm:px-8 lg:px-12 relative overflow-hidden"
+            className="isolate mm-bg-night text-[var(--text-on-dark)] py-20 lg:py-28 px-4 sm:px-8 lg:px-12 relative overflow-hidden"
         >
             <div className="relative z-10 max-w-7xl mx-auto">
                 <MotionReveal

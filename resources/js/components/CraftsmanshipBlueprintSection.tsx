@@ -127,7 +127,7 @@ export const CraftsmanshipBlueprintSection: React.FC = () => {
             id="craftsmanship-blueprint"
             ariaLabelledby="craftsmanship-blueprint-heading"
             navTheme="white"
-            className="bg-[var(--surface-pure)] text-[var(--text-primary)] py-20 lg:py-28 px-4 sm:px-8 lg:px-12 border-t border-[var(--border-subtle)]"
+            className="mm-bg-mist text-[var(--text-primary)] py-20 lg:py-28 px-4 sm:px-8 lg:px-12 border-t border-[var(--border-subtle)]"
         >
             <div className="max-w-7xl mx-auto">
                 {/* Architectural Header */}

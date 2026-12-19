@@ -12,7 +12,7 @@ export const FinalStatementSection: React.FC = () => {
             id="brand-statement"
             ariaLabelledby="brand-statement-heading"
             navTheme="dark"
-            className="bg-[#191B1B] text-[#FAFAF8] mm-section-lg border-t border-[var(--border-dark-subtle)] mm-dark-surface-grain"
+            className="mm-bg-night text-[#FAFAF8] mm-section-lg border-t border-[var(--border-dark-subtle)]"
         >
             <div className="mm-container">
                 <MotionReveal

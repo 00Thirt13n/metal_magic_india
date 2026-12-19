@@ -38,7 +38,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
             id="faq"
             ariaLabelledby="faq-heading"
             navTheme="white"
-            className="bg-[#FAFAF8] text-[#191B1B] mm-section border-t border-[var(--border-subtle)]"
+            className="mm-bg-mist text-[#191B1B] mm-section border-t border-[var(--border-subtle)]"
         >
             <div className="mm-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
                 <MotionReveal

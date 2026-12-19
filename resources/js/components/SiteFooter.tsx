@@ -34,7 +34,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ emblemSrc, factory }) =>
     return (
         <footer
             data-nav-theme="dark"
-            className="bg-[#131515] text-[#FAFAF8] border-t border-[var(--border-dark-subtle)] pt-16 lg:pt-24 pb-10"
+            className="mm-bg-night text-[#FAFAF8] border-t border-[var(--border-dark-subtle)] pt-16 lg:pt-24 pb-10"
         >
             <div className="mm-container">
                 {/* Architectural Brand Signature Row */}

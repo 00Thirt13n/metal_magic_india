@@ -146,7 +146,7 @@ export const CraftsmanshipEditorialSection: React.FC = () => {
             ariaLabelledby="craftsmanship-heading"
             navTheme="ivory"
             deferred
-            className="bg-[#F3F0E9] text-[#191B1B] mm-section border-t border-[var(--border-subtle)]"
+            className="mm-bg-warm text-[#191B1B] mm-section border-t border-[var(--border-subtle)]"
         >
             <div className="mm-container">
                 {/* Monumental Editorial Header */}
@@ -159,7 +159,7 @@ export const CraftsmanshipEditorialSection: React.FC = () => {
                             style={{ maxWidth: '15ch' }}
                         >
                             Built for Ten Monsoons,{' '}
-                            <span className="italic font-normal text-[#964D2B]">Not One.</span>
+                            <span className="italic font-normal text-[#A8440E]">Not One.</span>
                         </h2>
                     </MotionReveal>
 
@@ -240,7 +240,7 @@ export const CraftsmanshipEditorialSection: React.FC = () => {
                                                 fill="none"
                                                 stroke={
                                                     isActive
-                                                        ? '#D38660'
+                                                        ? '#F7A04E'
                                                         : 'rgba(250, 250, 248, 0.56)'
                                                 }
                                                 strokeWidth={isActive ? 1.85 : 1.2}
@@ -264,14 +264,14 @@ export const CraftsmanshipEditorialSection: React.FC = () => {
                                                 cy={item.anchor[1]}
                                                 r={isActive ? 13 : 8}
                                                 fill="none"
-                                                stroke="rgba(211, 134, 96, 0.5)"
+                                                stroke="rgba(247, 160, 78, 0.5)"
                                                 strokeWidth="1.2"
                                             />
                                             <circle
                                                 cx={item.anchor[0]}
                                                 cy={item.anchor[1]}
                                                 r={isActive ? 5.2 : 4.2}
-                                                fill="#D38660"
+                                                fill="#F7A04E"
                                                 stroke="#191B1B"
                                                 strokeWidth="1.5"
                                             />
@@ -283,7 +283,7 @@ export const CraftsmanshipEditorialSection: React.FC = () => {
                                                 fontSize="14"
                                                 fontWeight="500"
                                                 letterSpacing="1.6"
-                                                fill={isActive ? '#D38660' : '#FAFAF8'}
+                                                fill={isActive ? '#F7A04E' : '#FAFAF8'}
                                                 initial={reducedMotion ? false : { opacity: 0 }}
                                                 animate={{ opacity: drawn ? 1 : 0 }}
                                                 transition={{
@@ -316,7 +316,7 @@ export const CraftsmanshipEditorialSection: React.FC = () => {
                                             }}
                                             className={`absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full font-mono-tech text-[10px] font-semibold flex items-center justify-center border cursor-pointer transition-transform ${
                                                 isActive
-                                                    ? 'bg-[#B9653D] text-[#FAFAF8] border-white scale-115 shadow-lg z-10'
+                                                    ? 'bg-[#C4520F] text-[#FAFAF8] border-white scale-115 shadow-lg z-10'
                                                     : 'bg-[#191B1B]/90 text-[#FAFAF8] border-white/80'
                                             }`}
                                         >
@@ -350,7 +350,7 @@ export const CraftsmanshipEditorialSection: React.FC = () => {
                                             aria-pressed={item.id === activeId}
                                             className={`px-3 py-1 rounded-[2px] font-mono-tech text-[10px] uppercase tracking-[0.12em] border cursor-pointer transition-colors ${
                                                 item.id === activeId
-                                                    ? 'bg-[#B9653D] text-[#FAFAF8] border-[#B9653D]'
+                                                    ? 'bg-[#C4520F] text-[#FAFAF8] border-[#C4520F]'
                                                     : 'bg-transparent text-[var(--mm-metallic)] border-[var(--border-dark-subtle)] hover:text-[#FAFAF8]'
                                             }`}
                                         >
@@ -392,7 +392,7 @@ export const CraftsmanshipEditorialSection: React.FC = () => {
                     {/* Right 5 Columns: Architectural 4-Stage Metallurgy Ledger */}
                     <div className="lg:col-span-5 bg-[#FAFAF8] p-7 sm:p-9 lg:p-10 flex flex-col justify-between gap-6 border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)]">
                         <div className="space-y-1">
-                            <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#964D2B]">
+                            <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#A8440E]">
                                 Sakinaka Steel Metallurgy
                             </span>
                             <h3 className="font-display text-3xl font-medium text-[#191B1B]">
@@ -404,7 +404,7 @@ export const CraftsmanshipEditorialSection: React.FC = () => {
                             {METALLURGY_STAGES.map((stage) => (
                                 <li key={stage.step} className="py-4.5 first:pt-2 last:pb-2">
                                     <div className="flex items-center justify-between gap-2 mb-1">
-                                        <span className="font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[#964D2B]">
+                                        <span className="font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[#A8440E]">
                                             Stage {stage.step}
                                         </span>
                                         <span className="font-mono-tech text-[10.5px] text-[#6C706E]">
@@ -448,12 +448,12 @@ export const CraftsmanshipEditorialSection: React.FC = () => {
                                 {col.points.map((pt) => (
                                     <li key={pt.text} className="flex items-start gap-2.5 text-sm leading-relaxed">
                                         {pt.ok === true ? (
-                                            <span className="w-4 h-4 rounded-[2px] bg-[#B9653D] text-[#FAFAF8] inline-flex items-center justify-center shrink-0 mt-0.5">
+                                            <span className="w-4 h-4 rounded-[2px] bg-[#C4520F] text-[#FAFAF8] inline-flex items-center justify-center shrink-0 mt-0.5">
                                                 <Check className="w-3 h-3" aria-hidden="true" />
                                             </span>
                                         ) : pt.ok === false ? (
                                             <X
-                                                className="w-4 h-4 text-[#B9653D] shrink-0 mt-0.5"
+                                                className="w-4 h-4 text-[#C4520F] shrink-0 mt-0.5"
                                                 aria-hidden="true"
                                             />
                                         ) : (

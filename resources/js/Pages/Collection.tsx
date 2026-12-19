@@ -69,7 +69,7 @@ const CollectionInner: React.FC<CollectionPageProps> = ({ models, finishes }) =>
             {/* Deep Charcoal Architectural Collection Opening */}
             <section
                 data-nav-theme="dark"
-                className="bg-[#191B1B] text-[#FAFAF8] pt-12 sm:pt-16 pb-14 lg:pb-18 border-b border-[var(--border-dark-subtle)] mm-dark-surface-grain"
+                className="mm-bg-night text-[#FAFAF8] pt-12 sm:pt-16 pb-14 lg:pb-18 border-b border-[var(--border-dark-subtle)]"
             >
                 <div className="mm-container">
                     <nav aria-label="Breadcrumb" className="mb-6">
@@ -108,7 +108,7 @@ const CollectionInner: React.FC<CollectionPageProps> = ({ models, finishes }) =>
             <section
                 data-nav-theme="white"
                 aria-label="Filter and sort collection"
-                className="bg-[#FAFAF8] border-b border-[var(--border-subtle)] py-5"
+                className="mm-bg-mist border-b border-[var(--border-subtle)] py-5"
             >
                 <div className="mm-container flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="flex flex-wrap items-center gap-2">
@@ -156,7 +156,7 @@ const CollectionInner: React.FC<CollectionPageProps> = ({ models, finishes }) =>
                                 aria-pressed={lockFilter === opt.id}
                                 className={`px-3 py-1.5 rounded-[2px] text-xs font-medium border cursor-pointer transition-colors ${
                                     lockFilter === opt.id
-                                        ? 'bg-[#B9653D] text-[#FAFAF8] border-[#B9653D]'
+                                        ? 'bg-[#C4520F] text-[#FAFAF8] border-[#C4520F]'
                                         : 'bg-[#F3F0E9] text-[#191B1B] border-[var(--border-subtle)] hover:border-[#191B1B]'
                                 }`}
                             >
@@ -183,7 +183,7 @@ const CollectionInner: React.FC<CollectionPageProps> = ({ models, finishes }) =>
                                             title={finish.name}
                                             className={`w-6 h-6 rounded-full p-0.5 border cursor-pointer transition-transform ${
                                                 active
-                                                    ? 'border-[#B9653D] scale-115'
+                                                    ? 'border-[#C4520F] scale-115'
                                                     : 'border-[var(--border-interactive)]'
                                             }`}
                                         >
@@ -221,7 +221,7 @@ const CollectionInner: React.FC<CollectionPageProps> = ({ models, finishes }) =>
             </section>
 
             {/* Product Gallery Grid */}
-            <section data-nav-theme="ivory" className="bg-[#F3F0E9] mm-section-sm">
+            <section data-nav-theme="ivory" className="mm-bg-warm mm-section-sm">
                 <div className="mm-container">
                     <div className="mb-8 flex items-center justify-between text-xs text-[#4D5150]">
                         <span>
@@ -233,7 +233,7 @@ const CollectionInner: React.FC<CollectionPageProps> = ({ models, finishes }) =>
                             <button
                                 type="button"
                                 onClick={resetFilters}
-                                className="font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-[#964D2B] hover:underline cursor-pointer"
+                                className="font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-[#A8440E] hover:underline cursor-pointer"
                             >
                                 Reset Filters
                             </button>
@@ -289,13 +289,13 @@ const CollectionInner: React.FC<CollectionPageProps> = ({ models, finishes }) =>
                                                 <div className="space-y-3">
                                                     <div className="flex items-start justify-between gap-4">
                                                         <div>
-                                                            <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#964D2B]">
+                                                            <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#A8440E]">
                                                                 {meta.differentiator}
                                                             </span>
                                                             <h2 className="type-card text-[#191B1B] mt-1">
                                                                 <Link
                                                                     href={`/products/${model.slug}`}
-                                                                    className="text-inherit hover:text-[#964D2B] no-underline transition-colors"
+                                                                    className="text-inherit hover:text-[#A8440E] no-underline transition-colors"
                                                                 >
                                                                     {model.name}
                                                                 </Link>
@@ -358,7 +358,7 @@ const CollectionInner: React.FC<CollectionPageProps> = ({ models, finishes }) =>
                                                         }}
                                                         className="btn btn-ghost-light text-[11px] py-3 px-4"
                                                     >
-                                                        <ShoppingBag className="w-3.5 h-3.5 text-[#B9653D]" aria-hidden="true" />
+                                                        <ShoppingBag className="w-3.5 h-3.5 text-[#C4520F]" aria-hidden="true" />
                                                         <Plus className="w-3 h-3 -ml-1" aria-hidden="true" />
                                                         <span>Add</span>
                                                     </button>
@@ -376,7 +376,7 @@ const CollectionInner: React.FC<CollectionPageProps> = ({ models, finishes }) =>
             {/* Responsive Sizing Matrix */}
             <section
                 data-nav-theme="white"
-                className="bg-[#FAFAF8] mm-section-sm border-t border-[var(--border-subtle)]"
+                className="mm-bg-mist mm-section-sm border-t border-[var(--border-subtle)]"
             >
                 <div className="mm-container">
                     <div className="mb-10 space-y-2">
@@ -386,7 +386,54 @@ const CollectionInner: React.FC<CollectionPageProps> = ({ models, finishes }) =>
                         </h2>
                     </div>
 
-                    <div className="overflow-x-auto border border-[var(--border-subtle)] rounded-[2px] bg-white">
+                    <div className="md:hidden space-y-3">
+                        {models.map((m) => (
+                            <article
+                                key={m.id}
+                                className="bg-white border border-[var(--border-subtle)] rounded-[2px] p-4 space-y-3"
+                            >
+                                <div className="flex items-start justify-between gap-3">
+                                    <Link
+                                        href={`/products/${m.slug}`}
+                                        className="font-semibold text-[#191B1B] hover:text-[#A8440E] no-underline"
+                                    >
+                                        {m.name}
+                                    </Link>
+                                    <span className="font-mono-tech text-sm font-semibold text-[#191B1B] shrink-0">
+                                        {formatInr(m.base_price_inr)}
+                                    </span>
+                                </div>
+                                <dl className="grid grid-cols-2 gap-x-3 gap-y-2 font-mono-tech text-[11px] text-[#4D5150]">
+                                    <div>
+                                        <dt className="uppercase tracking-[0.12em] text-[#6C706E]">Capacity</dt>
+                                        <dd className="mt-1">
+                                            {m.pair_capacity} pairs · {m.shelves_count} tiers
+                                        </dd>
+                                    </div>
+                                    <div>
+                                        <dt className="uppercase tracking-[0.12em] text-[#6C706E]">Weight</dt>
+                                        <dd className="mt-1">{m.weight_kg.toFixed(1)} kg</dd>
+                                    </div>
+                                    <div className="col-span-2">
+                                        <dt className="uppercase tracking-[0.12em] text-[#6C706E]">Dimensions</dt>
+                                        <dd className="mt-1">
+                                            {m.height_mm} × {m.width_mm} × {m.depth_mm} mm
+                                        </dd>
+                                    </div>
+                                    <div className="col-span-2">
+                                        <dt className="uppercase tracking-[0.12em] text-[#6C706E]">Security</dt>
+                                        <dd className="mt-1">
+                                            {m.lock_count > 1
+                                                ? 'Dual Cam Locks (4 Keys)'
+                                                : 'Central Cam Lock (2 Keys)'}
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </article>
+                        ))}
+                    </div>
+
+                    <div className="hidden md:block overflow-x-auto border border-[var(--border-subtle)] rounded-[2px] bg-white">
                         <table className="w-full min-w-[660px] border-collapse text-left text-sm">
                             <thead>
                                 <tr className="bg-[#191B1B] text-[#FAFAF8] font-mono-tech text-[10.5px] uppercase tracking-[0.14em]">
@@ -407,7 +454,7 @@ const CollectionInner: React.FC<CollectionPageProps> = ({ models, finishes }) =>
                                         <th scope="row" className="py-4 px-5 font-semibold">
                                             <Link
                                                 href={`/products/${m.slug}`}
-                                                className="text-[#191B1B] hover:text-[#964D2B] no-underline"
+                                                className="text-[#191B1B] hover:text-[#A8440E] no-underline"
                                             >
                                                 {m.name}
                                             </Link>

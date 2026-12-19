@@ -168,7 +168,7 @@ export const ProductDesignStorySection: React.FC = () => {
             ariaLabelledby="design-story-heading"
             navTheme="dark"
             deferred
-            className="bg-[#252727] text-[#FAFAF8] mm-section border-t border-[var(--border-dark-subtle)]"
+            className="mm-bg-graphite text-[#FAFAF8] mm-section border-t border-[var(--border-dark-subtle)]"
         >
             <div className="mm-container">
                 {/* Editorial Header */}
@@ -282,7 +282,7 @@ export const ProductDesignStorySection: React.FC = () => {
                                                 fill="none"
                                                 stroke={
                                                     isActive
-                                                        ? '#B9653D'
+                                                        ? '#C4520F'
                                                         : 'rgba(25, 27, 27, 0.38)'
                                                 }
                                                 strokeWidth={isActive ? 1.75 : 1.05}
@@ -308,7 +308,7 @@ export const ProductDesignStorySection: React.FC = () => {
                                                 r="2"
                                                 fill={
                                                     isActive
-                                                        ? '#B9653D'
+                                                        ? '#C4520F'
                                                         : 'rgba(25, 27, 27, 0.45)'
                                                 }
                                             />
@@ -321,8 +321,8 @@ export const ProductDesignStorySection: React.FC = () => {
                                                 fill="none"
                                                 stroke={
                                                     isActive
-                                                        ? 'rgba(185, 101, 61, 0.55)'
-                                                        : 'rgba(185, 101, 61, 0.22)'
+                                                        ? 'rgba(196, 82, 15, 0.55)'
+                                                        : 'rgba(196, 82, 15, 0.22)'
                                                 }
                                                 strokeWidth="1.25"
                                             />
@@ -330,7 +330,7 @@ export const ProductDesignStorySection: React.FC = () => {
                                                 cx={item.anchor[0]}
                                                 cy={item.anchor[1]}
                                                 r={isActive ? 4.8 : 3.6}
-                                                fill="#B9653D"
+                                                fill="#C4520F"
                                                 stroke="#FAFAF8"
                                                 strokeWidth="1.4"
                                             />
@@ -353,7 +353,7 @@ export const ProductDesignStorySection: React.FC = () => {
                                                     fontSize="11.5"
                                                     fontWeight="500"
                                                     letterSpacing="1.25"
-                                                    fill={isActive ? '#964D2B' : '#191B1B'}
+                                                    fill={isActive ? '#A8440E' : '#191B1B'}
                                                 >
                                                     {item.number} · {item.shortLabel.toUpperCase()}
                                                 </text>
@@ -390,7 +390,7 @@ export const ProductDesignStorySection: React.FC = () => {
                                             }}
                                             className={`absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full font-mono-tech text-[10px] font-semibold flex items-center justify-center border transition-transform cursor-pointer ${
                                                 isActive
-                                                    ? 'bg-[#B9653D] text-[#FAFAF8] border-white scale-115 shadow-lg z-10'
+                                                    ? 'bg-[#C4520F] text-[#FAFAF8] border-white scale-115 shadow-lg z-10'
                                                     : 'bg-[#191B1B]/90 text-[#FAFAF8] border-white/80'
                                             }`}
                                         >
@@ -401,11 +401,10 @@ export const ProductDesignStorySection: React.FC = () => {
                             </div>
                         </div>
 
-                        {/* Interactive Feature Selector Rail (Scrollable on mobile, clean wrap on desktop) */}
                         <div
                             role="tablist"
                             aria-label="Inspect product design features"
-                            className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible"
+                            className="flex flex-wrap items-center gap-2"
                         >
                             {PRODUCT_ANNOTATIONS.map((item) => {
                                 const isActive = item.id === activeId;
@@ -425,7 +424,7 @@ export const ProductDesignStorySection: React.FC = () => {
                                         <span
                                             className={
                                                 isActive
-                                                    ? 'text-[#B9653D] mr-1.5 font-semibold'
+                                                    ? 'text-[#C4520F] mr-1.5 font-semibold'
                                                     : 'text-[var(--mm-copper-light)] mr-1.5'
                                             }
                                         >
@@ -533,7 +532,7 @@ export const ProductDesignStorySection: React.FC = () => {
                                         y1={36 + linkageDropY * 0.72}
                                         x2="64"
                                         y2={170 + linkageDropY * 0.72}
-                                        stroke="#B9653D"
+                                        stroke="#C4520F"
                                         strokeWidth="2.4"
                                         strokeLinecap="round"
                                     />
@@ -554,7 +553,7 @@ export const ProductDesignStorySection: React.FC = () => {
                                                 strokeWidth="2.4"
                                                 strokeLinecap="round"
                                             />
-                                            <circle cx="72" cy={py} r="2.8" fill="#D38660" />
+                                            <circle cx="72" cy={py} r="2.8" fill="#F7A04E" />
                                         </g>
                                     ))}
                                     <text

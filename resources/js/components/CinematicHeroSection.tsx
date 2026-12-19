@@ -57,7 +57,7 @@ export const CinematicHeroSection: React.FC<CinematicHeroSectionProps> = ({
         <section
             data-nav-theme="hero-dark"
             aria-label="Metal Magic architectural steel storage showcase"
-            className="relative min-h-[100svh] w-full bg-[#191B1B] text-[#FAFAF8] overflow-hidden flex flex-col justify-between"
+            className="relative min-h-[100svh] w-full mm-bg-night text-[#FAFAF8] overflow-hidden flex flex-col justify-between"
         >
             {/* Full-Bleed Architectural Lifestyle Photography Layer */}
             <div className="absolute inset-0 z-0">
@@ -103,7 +103,7 @@ export const CinematicHeroSection: React.FC<CinematicHeroSectionProps> = ({
                         initial={reducedMotion ? false : { opacity: 0, y: 14 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.6, ease: SECTION_EASE }}
-                        className="editorial-kicker-dark !text-[#E4A17B] mb-5"
+                        className="editorial-kicker-dark !text-[#F9AE4C] mb-5"
                     >
                         <span>Mumbai · Wall-Mounted Steel Architecture</span>
                     </motion.div>

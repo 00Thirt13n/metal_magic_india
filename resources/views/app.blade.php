@@ -1,5 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+@php
+    // Branded boot splash: public storefront only (admin console loads without it).
+    $showBootSplash = ! request()->is('admin', 'admin/*');
+    $splashLogo = (string) config('metalmagic.assets.brands.logo_512', '/assets/brands/mm-logo-512.webp');
+@endphp
+<html lang="en" @class(['mm-preloading' => $showBootSplash])>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -62,12 +67,81 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+    @if($showBootSplash)
+        <link rel="preload" as="image" href="{{ $splashLogo }}" type="image/webp">
+        {{--
+            Boot splash styles are inlined on purpose: they must paint before the JS/CSS
+            bundle arrives (Vite injects app.css through JS in development). The React
+            controller in resources/js/lib/brandPreloader.ts adopts this exact DOM and
+            drives progress + the exit choreography with Motion.
+        --}}
+        <style>
+            .mmpl{position:fixed;inset:0;z-index:100;display:grid;place-items:center;color:#FAFAF8;font-family:'Manrope',system-ui,-apple-system,sans-serif;animation:mmpl-failsafe .4s ease 10s forwards}
+            .mmpl.is-claimed{animation:none}
+            .mmpl-backdrop{position:absolute;inset:0;background:#15181C;clip-path:inset(0 0 0 0)}
+            .mmpl-backdrop::after{content:"";position:absolute;inset:0;background:radial-gradient(55% 45% at 38% 38%,rgba(240,120,60,.14),transparent 70%),radial-gradient(55% 45% at 64% 62%,rgba(36,108,180,.18),transparent 70%)}
+            .mmpl-stage{position:relative;display:flex;flex-direction:column;align-items:center;padding:1.5rem;text-align:center}
+            .mmpl-dial{position:relative;width:13rem;height:13rem;display:grid;place-items:center}
+            .mmpl-ticks,.mmpl-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+            .mmpl-ticks line{stroke:rgba(243,240,233,.2);stroke-width:1;stroke-linecap:round}
+            .mmpl-ticks line.is-major{stroke:rgba(243,240,233,.48);stroke-width:1.4}
+            .mmpl-ring{transform:rotate(-90deg)}
+            .mmpl-ring-track{fill:none;stroke:rgba(243,240,233,.1);stroke-width:1.5}
+            .mmpl-ring-progress{fill:none;stroke:#F7A04E;stroke-width:2;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+            .mmpl-emblem{position:relative;width:68%;height:68%;object-fit:contain;will-change:transform}
+            .mmpl-word{margin:1.75rem 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:1.9rem;line-height:1.1;letter-spacing:-.015em}
+            .mmpl-word span{font-weight:400;color:#D4D3CE}
+            .mmpl-meta{margin:.6rem 0 0;display:flex;align-items:baseline;gap:.75rem;font-size:.8125rem;color:#A8AAA7}
+            .mmpl-pct{min-width:3ch;text-align:right;font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#F7A04E}
+            .mmpl-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+            html.mm-preloading #nav-brand-logo-slot{opacity:0}
+            @media (min-width:640px){.mmpl-dial{width:15rem;height:15rem}.mmpl-word{font-size:2.25rem}}
+            @media (prefers-reduced-motion:no-preference){
+                #mm-boot-splash .mmpl-emblem{animation:mmpl-engage .95s cubic-bezier(.22,1,.36,1) both}
+                #mm-boot-splash .mmpl-ticks{animation:mmpl-fade .6s ease-out,mmpl-spin 40s linear infinite}
+                #mm-boot-splash .mmpl-word{animation:mmpl-rise .7s cubic-bezier(.22,1,.36,1) .25s both}
+                #mm-boot-splash .mmpl-meta{animation:mmpl-rise .7s cubic-bezier(.22,1,.36,1) .38s both}
+            }
+            @keyframes mmpl-engage{from{opacity:0;transform:rotate(-150deg) scale(.6)}to{opacity:1;transform:none}}
+            @keyframes mmpl-fade{from{opacity:0}}
+            @keyframes mmpl-spin{to{rotate:360deg}}
+            @keyframes mmpl-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+            @keyframes mmpl-failsafe{to{opacity:0;visibility:hidden}}
+        </style>
+        <noscript><style>.mmpl{display:none!important}html.mm-preloading #nav-brand-logo-slot{opacity:1}</style></noscript>
+    @endif
+
     @routes
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.tsx'])
     @inertiaHead
 </head>
-<body class="bg-[#F3F0E9] text-[var(--text-primary)] antialiased selection:bg-[#B9653D] selection:text-[#FAFAF8]">
+<body class="bg-[#F3F0E9] text-[var(--text-primary)] antialiased selection:bg-[#C4520F] selection:text-[#FAFAF8]">
+    @if($showBootSplash)
+        <div id="mm-boot-splash" class="mmpl" role="status" aria-live="polite">
+            <div class="mmpl-backdrop" data-mmpl="backdrop"></div>
+            <div class="mmpl-stage">
+                <div class="mmpl-dial">
+                    <svg class="mmpl-ticks" data-mmpl="ticks" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+                        @for($i = 0; $i < 60; $i++)
+                            <line x1="100" y1="5" x2="100" y2="{{ $i % 5 === 0 ? 15 : 11 }}" transform="rotate({{ $i * 6 }} 100 100)" @class(['is-major' => $i % 5 === 0])></line>
+                        @endfor
+                    </svg>
+                    <svg class="mmpl-ring" data-mmpl="ring" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+                        <circle class="mmpl-ring-track" cx="100" cy="100" r="88" pathLength="100"></circle>
+                        <circle class="mmpl-ring-progress" data-mmpl="progress" cx="100" cy="100" r="88" pathLength="100"></circle>
+                    </svg>
+                    <img class="mmpl-emblem" data-mmpl="emblem" src="{{ $splashLogo }}" alt="" width="512" height="512" decoding="async" fetchpriority="high">
+                </div>
+                <p class="mmpl-word" data-mmpl="word">Metal Magic <span>(India)</span></p>
+                <p class="mmpl-meta" data-mmpl="meta">
+                    <span>Wall-mounted steel storage, made in Mumbai</span>
+                    <span class="mmpl-pct" data-mmpl="pct" aria-hidden="true">0%</span>
+                </p>
+                <span class="mmpl-sr" data-mmpl="status">Loading Metal Magic (India)</span>
+            </div>
+        </div>
+    @endif
     @inertia
 </body>
 </html>

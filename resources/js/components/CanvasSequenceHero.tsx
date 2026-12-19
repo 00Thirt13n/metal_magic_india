@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@inertiajs/react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDown, ArrowRight, ArrowUpRight, Box, Check } from 'lucide-react';
 import type {
     ProductFinish,
@@ -24,6 +25,10 @@ import type { NavSectionTheme } from '@/components/RevealSection';
 import { SplitTextBand } from '@/components/SplitTextBand';
 import { LouverIcon } from '@/components/LouverMotif';
 import { useMotionContext } from '@/components/LenisProvider';
+import { SECTION_EASE } from '@/components/RevealSection';
+
+/** Spring for the chapter indicator gliding between rail stops. */
+const CHAPTER_PILL_SPRING = { type: 'spring', stiffness: 420, damping: 38, mass: 0.9 } as const;
 
 type HeroMode = 'desktop' | 'split' | 'static';
 
@@ -58,10 +63,17 @@ function getSaveDataEnabled(): boolean {
 const HERO_MEDIA_QUERIES = {
     reducedMotion: '(prefers-reduced-motion: reduce)',
     landscapeCoarseShort: '(orientation: landscape) and (pointer: coarse) and (max-height: 560px)',
-    narrowMobile: '(max-width: 720px)',
-    portraitTablet: '(orientation: portrait) and (max-width: 1024px)',
+    compactViewport: '(max-width: 1024px)',
     portraitCoarse: '(orientation: portrait) and (pointer: coarse)',
 } as const;
+
+function isCompactHeroViewport(): boolean {
+    if (typeof window === 'undefined') return false;
+    return (
+        window.matchMedia(HERO_MEDIA_QUERIES.compactViewport).matches ||
+        window.matchMedia(HERO_MEDIA_QUERIES.portraitCoarse).matches
+    );
+}
 
 function parseVariantLabel(label: string): { title: string; subtitle: string } {
     const parts = label.split('·').map((s) => s.trim());
@@ -77,16 +89,10 @@ function computeInitialHeroMode(): HeroMode {
     if (
         window.matchMedia(HERO_MEDIA_QUERIES.reducedMotion).matches ||
         window.matchMedia(HERO_MEDIA_QUERIES.landscapeCoarseShort).matches ||
-        saveData
+        saveData ||
+        isCompactHeroViewport()
     ) {
         return 'static';
-    }
-    if (
-        window.matchMedia(HERO_MEDIA_QUERIES.narrowMobile).matches ||
-        window.matchMedia(HERO_MEDIA_QUERIES.portraitTablet).matches ||
-        window.matchMedia(HERO_MEDIA_QUERIES.portraitCoarse).matches
-    ) {
-        return 'split';
     }
     return 'desktop';
 }
@@ -108,6 +114,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
     const foyerScrimRef = useRef<HTMLDivElement | null>(null);
 
     const [heroMode, setHeroMode] = useState<HeroMode>(computeInitialHeroMode);
+    const [compactHero, setCompactHero] = useState<boolean>(() => isCompactHeroViewport());
     const [sequenceFailed, setSequenceFailed] = useState<boolean>(false);
     const [stage1Ready, setStage1Ready] = useState<boolean>(false);
     const [loadProgress, setLoadProgress] = useState<number>(0);
@@ -158,7 +165,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
     const prevBandKsRef = useRef<number[]>(chapters.map((_, i) => (i === 0 ? 1 : 0)));
     const prevDarknessRef = useRef<number>(0);
     const prevNavThemeRef = useRef<NavSectionTheme>(
-        heroMode === 'split' ? 'ivory' : 'hero-dark'
+        heroMode === 'static' && compactHero ? 'ivory' : 'hero-dark'
     );
     const lastHudWriteRef = useRef<number>(0);
     const lastFrameStringRef = useRef<string>('001');
@@ -198,27 +205,24 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
 
         const mqlReduced = window.matchMedia(HERO_MEDIA_QUERIES.reducedMotion);
         const mqlLandscapeShort = window.matchMedia(HERO_MEDIA_QUERIES.landscapeCoarseShort);
-        const mqlNarrow = window.matchMedia(HERO_MEDIA_QUERIES.narrowMobile);
-        const mqlPortraitTablet = window.matchMedia(HERO_MEDIA_QUERIES.portraitTablet);
+        const mqlCompact = window.matchMedia(HERO_MEDIA_QUERIES.compactViewport);
         const mqlPortraitCoarse = window.matchMedia(HERO_MEDIA_QUERIES.portraitCoarse);
 
-        const list = [
-            mqlReduced,
-            mqlLandscapeShort,
-            mqlNarrow,
-            mqlPortraitTablet,
-            mqlPortraitCoarse,
-        ];
+        const list = [mqlReduced, mqlLandscapeShort, mqlCompact, mqlPortraitCoarse];
 
         const applyHeroMode = () => {
             const saveData = getSaveDataEnabled();
-            if (mqlReduced.matches || mqlLandscapeShort.matches || saveData || sequenceFailed) {
+            const compact = mqlCompact.matches || mqlPortraitCoarse.matches;
+            setCompactHero(compact);
+            if (
+                mqlReduced.matches ||
+                mqlLandscapeShort.matches ||
+                saveData ||
+                sequenceFailed ||
+                compact
+            ) {
                 setHeroMode('static');
                 onStage1Ready?.();
-                return;
-            }
-            if (mqlNarrow.matches || mqlPortraitTablet.matches || mqlPortraitCoarse.matches) {
-                setHeroMode('split');
                 return;
             }
             setHeroMode('desktop');
@@ -233,13 +237,14 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
 
     // Sync initial nav theme whenever heroMode switches (always notify header cleanly)
     useEffect(() => {
-        const nextTheme: NavSectionTheme = heroMode === 'split' ? 'ivory' : 'hero-dark';
+        const nextTheme: NavSectionTheme =
+            heroMode === 'static' && compactHero ? 'ivory' : 'hero-dark';
         prevNavThemeRef.current = nextTheme;
         if (stageRef.current) {
             stageRef.current.setAttribute('data-nav-theme', nextTheme);
         }
         window.dispatchEvent(new Event('mm:nav-theme-sync'));
-    }, [heroMode]);
+    }, [compactHero, heroMode]);
 
     const activeTier = useMemo(() => {
         if (typeof window === 'undefined') return sequenceManifest.tiers.desktop;
@@ -730,62 +735,58 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
     // STATIC HERO MODE (Reduced Motion / Save-Data / Landscape Short)
     // =========================================================================
     if (heroMode === 'static') {
+        const openingChapter = chapters[0];
+
         return (
             <section
                 ref={stageRef}
                 data-hero-mode="static"
-                data-nav-theme="hero-dark"
+                data-nav-theme={compactHero ? 'ivory' : 'hero-dark'}
                 aria-label="Metal Magic India product overview"
-                className="hero-stage relative bg-[#191B1B] text-[#FAFAF8]"
+                className={`hero-stage relative ${compactHero ? 'mm-bg-warm text-[#191B1B]' : 'mm-bg-night text-[#FAFAF8]'}`}
             >
-                <div className="hero-sticky relative flex items-center min-h-[100svh] pt-28 pb-16">
-                    <picture className="absolute inset-0 w-full h-full pointer-events-none select-none">
-                        <source srcSet={sequenceManifest.poster_avif} type="image/avif" />
-                        <img
-                            src={sequenceManifest.poster_webp}
-                            alt="Metal Magic India 3-shelf powder-coated steel shoe rack mounted flush against a Mumbai apartment foyer wall"
-                            width={sequenceManifest.poster_width}
-                            height={sequenceManifest.poster_height}
-                            fetchPriority="high"
-                            decoding="sync"
-                            className="w-full h-full object-cover object-bottom"
-                        />
-                    </picture>
+                {compactHero ? (
+                    <div className="hero-static-stack">
+                        <div className="hero-static-visual">
+                            <picture className="absolute inset-0 w-full h-full pointer-events-none select-none">
+                                <source srcSet={sequenceManifest.poster_avif} type="image/avif" />
+                                <img
+                                    src={sequenceManifest.poster_webp}
+                                    alt="Metal Magic India 3-shelf powder-coated steel shoe rack mounted flush against a Mumbai apartment foyer wall"
+                                    width={sequenceManifest.poster_width}
+                                    height={sequenceManifest.poster_height}
+                                    fetchPriority="high"
+                                    decoding="sync"
+                                    className="w-full h-full object-cover object-[center_72%]"
+                                />
+                            </picture>
+                            <span className="absolute bottom-3 left-3 chip bg-[#191B1B]/86 text-[#FAFAF8] border border-white/15">
+                                152 mm · Wall-Mounted Steel
+                            </span>
+                        </div>
 
-                    <div aria-hidden="true" className="hero-foyer-scrim" />
-
-                    <div className="mm-container relative z-10">
-                        <div className="max-w-[36rem]">
-                            <div className="editorial-kicker-dark !text-[#E4A17B] mb-5">
-                                <span>Mumbai · Wall-Mounted Steel Architecture</span>
-                            </div>
-
-                            <h1 className="type-hero text-[#FAFAF8]">
-                                Make Room for{' '}
-                                <span className="italic font-normal text-[#F3F0E9]">
-                                    Better Living.
-                                </span>
+                        <div className="hero-static-copy">
+                            <span className="editorial-kicker">
+                                {openingChapter?.kicker ?? 'Mumbai · Wall-Mounted Steel Architecture'}
+                            </span>
+                            <h1 className="mt-2.5 font-display font-medium text-[2rem] leading-[1.02] text-[#191B1B] max-w-[14ch]">
+                                {openingChapter?.headline ?? 'Make Room for Better Living.'}
                             </h1>
-
-                            <p className="mt-6 type-lead text-[#F3F0E9]/88 max-w-[44ch]">
-                                Thoughtfully engineered wall-mounted steel storage that brings
-                                order, elegance and valuable space back to your home.
+                            <p className="mt-2.5 text-[0.92rem] leading-relaxed text-[#4D5150] max-w-[42ch]">
+                                {openingChapter?.subline ??
+                                    'Thoughtfully engineered wall-mounted steel storage that brings order, elegance and valuable space back to your home.'}
                             </p>
-
-                            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <a
                                     href="#collection"
                                     onClick={(e) => {
                                         e.preventDefault();
                                         scrollToTarget('#collection');
                                     }}
-                                    className="btn btn-ivory group py-3.5 px-7"
+                                    className="btn btn-primary w-full py-3.5 px-5 text-[11px]"
                                 >
                                     <span>Explore the Collection</span>
-                                    <ArrowRight
-                                        className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-                                        aria-hidden="true"
-                                    />
+                                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                                 </a>
                                 <a
                                     href="#configurator"
@@ -793,10 +794,10 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                                         e.preventDefault();
                                         scrollToTarget('#configurator');
                                     }}
-                                    className="btn btn-ghost-dark py-3.5 px-6"
+                                    className="btn btn-ghost-light w-full py-3.5 px-5 text-[11px]"
                                 >
                                     <Box
-                                        className="w-4 h-4 text-[var(--mm-copper-light)]"
+                                        className="w-4 h-4 text-[#C4520F]"
                                         aria-hidden="true"
                                     />
                                     <span>Inspect in 3D Studio</span>
@@ -804,7 +805,75 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                             </div>
                         </div>
                     </div>
-                </div>
+                ) : (
+                    <div className="hero-sticky relative flex items-center min-h-[100svh] pt-28 pb-16">
+                        <picture className="absolute inset-0 w-full h-full pointer-events-none select-none">
+                            <source srcSet={sequenceManifest.poster_avif} type="image/avif" />
+                            <img
+                                src={sequenceManifest.poster_webp}
+                                alt="Metal Magic India 3-shelf powder-coated steel shoe rack mounted flush against a Mumbai apartment foyer wall"
+                                width={sequenceManifest.poster_width}
+                                height={sequenceManifest.poster_height}
+                                fetchPriority="high"
+                                decoding="sync"
+                                className="w-full h-full object-cover object-bottom"
+                            />
+                        </picture>
+
+                        <div aria-hidden="true" className="hero-foyer-scrim" />
+
+                        <div className="mm-container relative z-10">
+                            <div className="max-w-[36rem]">
+                                <div className="editorial-kicker-dark !text-[#F9AE4C] mb-5">
+                                    <span>Mumbai · Wall-Mounted Steel Architecture</span>
+                                </div>
+
+                                <h1 className="type-hero text-[#FAFAF8]">
+                                    Make Room for{' '}
+                                    <span className="italic font-normal text-[#F3F0E9]">
+                                        Better Living.
+                                    </span>
+                                </h1>
+
+                                <p className="mt-6 type-lead text-[#F3F0E9]/88 max-w-[44ch]">
+                                    Thoughtfully engineered wall-mounted steel storage that brings
+                                    order, elegance and valuable space back to your home.
+                                </p>
+
+                                <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                                    <a
+                                        href="#collection"
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            scrollToTarget('#collection');
+                                        }}
+                                        className="btn btn-ivory group py-3.5 px-7"
+                                    >
+                                        <span>Explore the Collection</span>
+                                        <ArrowRight
+                                            className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                                            aria-hidden="true"
+                                        />
+                                    </a>
+                                    <a
+                                        href="#configurator"
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            scrollToTarget('#configurator');
+                                        }}
+                                        className="btn btn-ghost-dark py-3.5 px-6"
+                                    >
+                                        <Box
+                                            className="w-4 h-4 text-[var(--mm-copper-light)]"
+                                            aria-hidden="true"
+                                        />
+                                        <span>Inspect in 3D Studio</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </section>
         );
     }
@@ -885,27 +954,38 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                     </div>
 
                     <div className="hero-split-copy">
-                        <span className="font-mono-tech text-[9.5px] uppercase tracking-[0.16em] text-[#964D2B] mb-1.5">
-                            0{activeChapterIdx + 1} / 0{chapters.length} ·{' '}
-                            {CHAPTER_SHORT_LABELS[activeChapterIdx] ?? activeChapter.kicker}
-                        </span>
-
-                        {activeChapterIdx === 0 ? (
-                            <h1 className="font-display font-medium text-[2.1rem] leading-[1.02] text-[#191B1B] max-w-[15ch]">
-                                {activeChapter.headline}
-                            </h1>
-                        ) : (
-                            <>
-                                <h1 className="visually-hidden">{chapters[0]?.headline}</h1>
-                                <h2 className="font-display font-medium text-[1.95rem] leading-[1.03] text-[#191B1B] max-w-[16ch]">
-                                    {activeChapter.headline}
-                                </h2>
-                            </>
+                        {activeChapterIdx !== 0 && (
+                            <h1 className="visually-hidden">{chapters[0]?.headline}</h1>
                         )}
+                        <AnimatePresence mode="wait" initial={false}>
+                            <motion.div
+                                key={activeChapterIdx}
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -6 }}
+                                transition={{ duration: 0.26, ease: SECTION_EASE }}
+                                className="flex flex-col"
+                            >
+                                <span className="font-mono-tech text-[9.5px] uppercase tracking-[0.16em] text-[#A8440E] mb-1.5">
+                                    0{activeChapterIdx + 1} / 0{chapters.length} ·{' '}
+                                    {CHAPTER_SHORT_LABELS[activeChapterIdx] ?? activeChapter.kicker}
+                                </span>
 
-                        <p className="mt-2.5 text-[0.9rem] leading-relaxed text-[#4D5150] max-w-[42ch]">
-                            {activeChapter.subline}
-                        </p>
+                                {activeChapterIdx === 0 ? (
+                                    <h1 className="font-display font-medium text-[2.1rem] leading-[1.02] text-[#191B1B] max-w-[15ch]">
+                                        {activeChapter.headline}
+                                    </h1>
+                                ) : (
+                                    <h2 className="font-display font-medium text-[1.95rem] leading-[1.03] text-[#191B1B] max-w-[16ch]">
+                                        {activeChapter.headline}
+                                    </h2>
+                                )}
+
+                                <p className="mt-2.5 text-[0.9rem] leading-relaxed text-[#4D5150] max-w-[42ch]">
+                                    {activeChapter.subline}
+                                </p>
+                            </motion.div>
+                        </AnimatePresence>
 
                         {activeChapterIdx === 0 ? (
                             <div className="mt-4 flex flex-wrap gap-2.5">
@@ -926,7 +1006,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                                     className="btn btn-ghost-light text-[11px] py-3 px-4"
                                 >
                                     <span>Scroll Story</span>
-                                    <ArrowDown className="w-3.5 h-3.5 text-[#B9653D]" aria-hidden="true" />
+                                    <ArrowDown className="w-3.5 h-3.5 text-[#C4520F]" aria-hidden="true" />
                                 </button>
                             </div>
                         ) : isLastChapter ? (
@@ -1004,15 +1084,19 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                                         type="button"
                                         onClick={() => scrollToChapter(idx)}
                                         aria-label={`Jump to chapter ${idx + 1}: ${ch.headline}`}
-                                        className="h-[4px] rounded-full transition-all duration-300 cursor-pointer border-0 p-0"
-                                        style={{
-                                            width: idx === activeChapterIdx ? '24px' : '8px',
-                                            backgroundColor:
-                                                idx === activeChapterIdx
-                                                    ? 'var(--mm-copper)'
-                                                    : 'rgba(25, 27, 27, 0.16)',
-                                        }}
-                                    />
+                                        aria-current={idx === activeChapterIdx ? 'step' : undefined}
+                                        className="relative h-[4px] rounded-full cursor-pointer border-0 p-0 bg-[rgba(25,27,27,0.16)] transition-[width] duration-300 ease-out"
+                                        style={{ width: idx === activeChapterIdx ? '24px' : '8px' }}
+                                    >
+                                        {idx === activeChapterIdx && (
+                                            <motion.span
+                                                layoutId="hero-chapter-dot"
+                                                transition={CHAPTER_PILL_SPRING}
+                                                aria-hidden="true"
+                                                className="absolute inset-0 rounded-full bg-[image:var(--grad-gear)]"
+                                            />
+                                        )}
+                                    </button>
                                 ))}
                                 <span className="ml-auto font-mono-tech text-[9.5px] tracking-[0.14em] uppercase text-[#6C706E]">
                                     Scroll to inspect
@@ -1111,13 +1195,13 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                                             className="blueprint-path"
                                             style={{ '--path-len': 345 } as React.CSSProperties}
                                         />
-                                        <circle cx="552" cy="209" r="3.8" fill="#B9653D" />
+                                        <circle cx="552" cy="209" r="3.8" fill="#C4520F" />
                                         <circle
                                             cx="552"
                                             cy="209"
                                             r="7.5"
                                             fill="none"
-                                            stroke="rgba(185, 101, 61, 0.42)"
+                                            stroke="rgba(196, 82, 15, 0.42)"
                                             strokeWidth="1"
                                         />
                                         <text
@@ -1152,13 +1236,13 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                                             className="blueprint-path"
                                             style={{ '--path-len': 315 } as React.CSSProperties}
                                         />
-                                        <circle cx="1036" cy="152" r="3.8" fill="#B9653D" />
+                                        <circle cx="1036" cy="152" r="3.8" fill="#C4520F" />
                                         <circle
                                             cx="1036"
                                             cy="152"
                                             r="7.5"
                                             fill="none"
-                                            stroke="rgba(185, 101, 61, 0.42)"
+                                            stroke="rgba(196, 82, 15, 0.42)"
                                             strokeWidth="1"
                                         />
                                         <text
@@ -1210,13 +1294,13 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                                             className="blueprint-path"
                                             style={{ '--path-len': 420 } as React.CSSProperties}
                                         />
-                                        <circle cx="762" cy="185" r="4" fill="#D38660" />
+                                        <circle cx="762" cy="185" r="4" fill="#F7A04E" />
                                         <circle
                                             cx="762"
                                             cy="185"
                                             r="8"
                                             fill="none"
-                                            stroke="rgba(211, 134, 96, 0.45)"
+                                            stroke="rgba(247, 160, 78, 0.45)"
                                             strokeWidth="1"
                                         />
                                         <text
@@ -1251,13 +1335,13 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                                             className="blueprint-path"
                                             style={{ '--path-len': 375 } as React.CSSProperties}
                                         />
-                                        <circle cx="1210" cy="616" r="4" fill="#D38660" />
+                                        <circle cx="1210" cy="616" r="4" fill="#F7A04E" />
                                         <circle
                                             cx="1210"
                                             cy="616"
                                             r="8"
                                             fill="none"
-                                            stroke="rgba(211, 134, 96, 0.45)"
+                                            stroke="rgba(247, 160, 78, 0.45)"
                                             strokeWidth="1"
                                         />
                                         <text
@@ -1287,7 +1371,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
 
                             <div className="story-band-inner">
                                 {isBand1 && (
-                                    <div className="editorial-kicker-dark !text-[#E4A17B] mb-5">
+                                    <div className="editorial-kicker-dark !text-[#F9AE4C] mb-5">
                                         <span>Mumbai · Wall-Mounted Steel Architecture</span>
                                     </div>
                                 )}
@@ -1377,7 +1461,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                                                 <span className="font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[#4D5150]">
                                                     Preview Finish &amp; Tier
                                                 </span>
-                                                <span className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#964D2B]">
+                                                <span className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#A8440E]">
                                                     Studio Plate
                                                 </span>
                                             </div>
@@ -1485,7 +1569,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                                                 className="btn btn-ghost-light py-3 px-5 text-[11px]"
                                             >
                                                 <Box
-                                                    className="w-3.5 h-3.5 text-[#B9653D]"
+                                                    className="w-3.5 h-3.5 text-[#C4520F]"
                                                     aria-hidden="true"
                                                 />
                                                 <span>3D Studio</span>
@@ -1511,7 +1595,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
 
                 {/* Adaptive Bottom Scroll Chapter Scrubber & Spec Telemetry Bar */}
                 <div
-                    className={`absolute bottom-0 inset-x-0 z-20 border-t transition-colors duration-300 backdrop-blur-md ${
+                    className={`absolute bottom-0 inset-x-0 z-20 border-t transition-[background-color,border-color,color] duration-500 ease-out backdrop-blur-md ${
                         barDarkPolarity
                             ? 'bg-[#191B1B]/68 border-[rgba(243,240,233,0.16)] text-[#FAFAF8]'
                             : 'bg-[#FAFAF8]/88 border-[var(--border-subtle)] text-[#191B1B]'
@@ -1532,16 +1616,22 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                                         type="button"
                                         onClick={() => scrollToChapter(idx)}
                                         aria-current={isActive ? 'step' : undefined}
-                                        className={`px-2.5 py-1.5 rounded-[2px] font-mono-tech text-[10px] uppercase tracking-[0.12em] whitespace-nowrap transition-colors cursor-pointer border ${
+                                        className={`relative isolate px-2.5 py-1.5 rounded-[2px] font-mono-tech text-[10px] uppercase tracking-[0.12em] whitespace-nowrap cursor-pointer border border-transparent transition-colors duration-300 ${
                                             isActive
-                                                ? barDarkPolarity
-                                                    ? 'bg-[#FAFAF8] text-[#191B1B] border-[#FAFAF8]'
-                                                    : 'bg-[#191B1B] text-[#FAFAF8] border-[#191B1B]'
+                                                ? 'text-[#191B1B]'
                                                 : barDarkPolarity
-                                                  ? 'bg-transparent text-[#F3F0E9]/72 border-transparent hover:border-white/25 hover:text-[#FAFAF8]'
-                                                  : 'bg-transparent text-[#4D5150] border-transparent hover:border-[#191B1B]/25 hover:text-[#191B1B]'
+                                                  ? 'text-[#F3F0E9]/72 hover:border-white/25 hover:text-[#FAFAF8]'
+                                                  : 'text-[#4D5150] hover:border-[#191B1B]/25 hover:text-[#191B1B]'
                                         }`}
                                     >
+                                        {isActive && (
+                                            <motion.span
+                                                layoutId="hero-chapter-pill"
+                                                transition={CHAPTER_PILL_SPRING}
+                                                aria-hidden="true"
+                                                className="absolute inset-0 -z-10 rounded-[2px] bg-[image:var(--grad-gear)] shadow-[0_6px_18px_-8px_rgba(240,120,60,0.65)]"
+                                            />
+                                        )}
                                         <span className="opacity-65 mr-1">0{idx + 1}</span>
                                         <span className="hidden xl:inline">{shortLabel}</span>
                                     </button>

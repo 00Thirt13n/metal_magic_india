@@ -33,6 +33,7 @@ import { useMotionContext } from '@/components/LenisProvider';
 import { RevealSection, SECTION_EASE } from '@/components/RevealSection';
 import { FaqSection } from '@/components/FaqSection';
 import { QuoteFormSection } from '@/components/QuoteFormSection';
+import { ConfiguratorSection } from '@/components/ConfiguratorSection';
 
 interface ProductShowProps {
     product: ProductModel;
@@ -197,7 +198,7 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
             {/* Primary Architectural Product Showcase */}
             <section
                 data-nav-theme="ivory"
-                className="bg-[#F3F0E9] pt-6 sm:pt-10 pb-16 lg:pb-24"
+                className="mm-bg-warm pt-6 sm:pt-10 pb-16 lg:pb-24"
             >
                 <div className="mm-container">
                     {/* Breadcrumbs */}
@@ -324,7 +325,7 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                                             aria-pressed={active}
                                             className={`group text-left rounded-[2px] border overflow-hidden bg-[#FAFAF8] cursor-pointer transition-all ${
                                                 active
-                                                    ? 'border-[#B9653D] ring-1 ring-[#B9653D]'
+                                                    ? 'border-[#C4520F] ring-1 ring-[#C4520F]'
                                                     : 'border-[var(--border-subtle)] hover:border-[#191B1B]'
                                             }`}
                                         >
@@ -395,7 +396,7 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                                     <div className="line-through text-[#6C706E]">
                                         MRP {formatInr(mrpPrice)}
                                     </div>
-                                    <div className="text-[#964D2B] font-medium mt-0.5">
+                                    <div className="text-[#A8440E] font-medium mt-0.5">
                                         Save {formatInr(savings)}
                                     </div>
                                 </div>
@@ -411,7 +412,7 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                                 </div>
                                 <div>
                                     <dt className="text-[#6C706E] uppercase text-[10px]">Depth</dt>
-                                    <dd className="font-semibold text-[#964D2B] mt-0.5">
+                                    <dd className="font-semibold text-[#A8440E] mt-0.5">
                                         {product.depth_mm} mm
                                     </dd>
                                 </div>
@@ -496,7 +497,7 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                                                     value={opt.value}
                                                     checked={active}
                                                     onChange={() => syncWallType(opt.value)}
-                                                    className="mt-1 accent-[#B9653D]"
+                                                    className="mt-1 accent-[#C4520F]"
                                                 />
                                                 <span className="text-xs leading-snug">
                                                     <strong className="block text-[#191B1B]">
@@ -564,7 +565,7 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                                         className="btn btn-ghost-light py-3 text-[11px]"
                                     >
                                         <MessageCircle
-                                            className="w-4 h-4 text-[#B9653D]"
+                                            className="w-4 h-4 text-[#C4520F]"
                                             aria-hidden="true"
                                         />
                                         <span>Ask on WhatsApp</span>
@@ -575,15 +576,15 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                             {/* Verified Assurances */}
                             <div className="pt-4 border-t border-[var(--border-subtle)] space-y-2 text-xs text-[#4D5150]">
                                 <div className="flex items-center gap-2.5">
-                                    <PackageCheck className="w-4 h-4 text-[#B9653D] shrink-0" aria-hidden="true" />
+                                    <PackageCheck className="w-4 h-4 text-[#C4520F] shrink-0" aria-hidden="true" />
                                     <span>{factory.dispatch_lead_time} · Ships assembled</span>
                                 </div>
                                 <div className="flex items-center gap-2.5">
-                                    <Wrench className="w-4 h-4 text-[#B9653D] shrink-0" aria-hidden="true" />
+                                    <Wrench className="w-4 h-4 text-[#C4520F] shrink-0" aria-hidden="true" />
                                     <span>{meta.mountingPoints} concealed rear keyhole anchor points</span>
                                 </div>
                                 <div className="flex items-center gap-2.5">
-                                    <ShieldCheck className="w-4 h-4 text-[#B9653D] shrink-0" aria-hidden="true" />
+                                    <ShieldCheck className="w-4 h-4 text-[#C4520F] shrink-0" aria-hidden="true" />
                                     <span>6% off on 5+ units · 12% off on 10+ units</span>
                                 </div>
                             </div>
@@ -592,10 +593,40 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                 </div>
             </section>
 
+            {/* Interactive 3D Studio pinned to this cabinet; finish/wall/qty stay in sync with the buy box */}
+            <ConfiguratorSection
+                models={models}
+                finishes={finishes}
+                lockModel
+                kicker={`Interactive 3D Studio · ${meta.editionCode}`}
+                heading={
+                    <>
+                        {/* Non-breaking hyphen keeps “4-Shelf” together when the heading wraps */}
+                        Inspect the {product.name.replace(/-/g, '\u2011')}{' '}
+                        <span className="italic font-normal text-[#F3F0E9]/85">
+                            Before You Mount.
+                        </span>
+                    </>
+                }
+                config={{
+                    modelId: product.id,
+                    finishId: selectedFinish?.id ?? quoteConfig.finishId,
+                    wallType,
+                    quantity,
+                    buyerType: quoteConfig.buyerType,
+                }}
+                onChangeConfig={(patch) => {
+                    if (patch.finishId !== undefined) syncFinish(patch.finishId);
+                    if (patch.wallType !== undefined) syncWallType(patch.wallType);
+                    if (patch.quantity !== undefined) syncQty(patch.quantity);
+                }}
+                onLockInAndQuote={handleDirectQuoteClick}
+            />
+
             {/* Engineering Highlights, Specifications, Installation & Shipping */}
             <RevealSection
                 navTheme="white"
-                className="bg-[#FAFAF8] mm-section border-t border-[var(--border-subtle)]"
+                className="mm-bg-mist mm-section border-t border-[var(--border-subtle)]"
             >
                 <div className="mm-container grid grid-cols-1 lg:grid-cols-12 gap-12">
                     <div className="lg:col-span-5 space-y-8">
@@ -610,7 +641,7 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                                         key={line}
                                         className="flex items-start gap-2.5 text-sm text-[#4D5150] leading-relaxed"
                                     >
-                                        <span className="w-4 h-4 rounded-[2px] bg-[#B9653D] text-[#FAFAF8] inline-flex items-center justify-center shrink-0 mt-0.5">
+                                        <span className="w-4 h-4 rounded-[2px] bg-[#C4520F] text-[#FAFAF8] inline-flex items-center justify-center shrink-0 mt-0.5">
                                             <Check className="w-3 h-3" aria-hidden="true" />
                                         </span>
                                         <span>{line}</span>
@@ -728,7 +759,7 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
             {/* Related Editions */}
             <RevealSection
                 navTheme="white"
-                className="bg-[#FAFAF8] mm-section border-t border-[var(--border-subtle)] pb-28 lg:pb-24"
+                className="mm-bg-mist mm-section border-t border-[var(--border-subtle)] pb-28 lg:pb-24"
             >
                 <div className="mm-container">
                     <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
@@ -740,7 +771,7 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                         </div>
                         <Link
                             href="/collection"
-                            className="mm-link-underline text-[#191B1B] hover:text-[#964D2B]"
+                            className="mm-link-underline text-[#191B1B] hover:text-[#A8440E]"
                         >
                             <span>View Full Collection</span>
                             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -769,10 +800,10 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                                     </div>
                                     <div className="p-5 flex items-center justify-between gap-3">
                                         <div>
-                                            <span className="font-mono-tech text-[9.5px] uppercase tracking-[0.14em] text-[#964D2B] block">
+                                            <span className="font-mono-tech text-[9.5px] uppercase tracking-[0.14em] text-[#A8440E] block">
                                                 {relMeta.editionCode} · {rel.pair_capacity} Pairs
                                             </span>
-                                            <div className="font-display text-2xl font-medium text-[#191B1B] group-hover:text-[#964D2B] transition-colors mt-0.5">
+                                            <div className="font-display text-2xl font-medium text-[#191B1B] group-hover:text-[#A8440E] transition-colors mt-0.5">
                                                 {rel.name}
                                             </div>
                                         </div>
@@ -821,7 +852,7 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
 export default function ProductShow(props: ProductShowProps) {
     return (
         <SiteLayout assets={props.assets} factory={props.factory}>
-            <ProductShowInner {...props} />
+            <ProductShowInner key={props.product.id} {...props} />
         </SiteLayout>
     );
 }

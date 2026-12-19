@@ -24,7 +24,7 @@ export default function Policies({ faqs, assets, factory }: PoliciesPageProps) {
 
             <section
                 data-nav-theme="dark"
-                className="bg-[#191B1B] text-[#FAFAF8] pt-12 sm:pt-16 pb-14 lg:pb-18 border-b border-[var(--border-dark-subtle)] mm-dark-surface-grain"
+                className="mm-bg-night text-[#FAFAF8] pt-12 sm:pt-16 pb-14 lg:pb-18 border-b border-[var(--border-dark-subtle)]"
             >
                 <div className="mm-container">
                     <nav aria-label="Breadcrumb" className="mb-6">
@@ -57,10 +57,10 @@ export default function Policies({ faqs, assets, factory }: PoliciesPageProps) {
             </section>
 
             {/* Policy Blocks */}
-            <section data-nav-theme="ivory" className="bg-[#F3F0E9] mm-section-sm">
+            <section data-nav-theme="ivory" className="mm-bg-warm mm-section-sm">
                 <div className="mm-container grid grid-cols-1 md:grid-cols-2 gap-7">
                     <article id="shipping" className="mm-card p-7 sm:p-8 space-y-4 bg-[#FAFAF8]">
-                        <Truck className="w-5 h-5 text-[#B9653D]" aria-hidden="true" />
+                        <Truck className="w-5 h-5 text-[#C4520F]" aria-hidden="true" />
                         <h2 className="font-display text-3xl font-medium text-[#191B1B]">
                             Dispatch &amp; Pan-India Shipping
                         </h2>
@@ -86,7 +86,7 @@ export default function Policies({ faqs, assets, factory }: PoliciesPageProps) {
                     </article>
 
                     <article id="installation" className="mm-card p-7 sm:p-8 space-y-4 bg-[#FAFAF8]">
-                        <Wrench className="w-5 h-5 text-[#B9653D]" aria-hidden="true" />
+                        <Wrench className="w-5 h-5 text-[#C4520F]" aria-hidden="true" />
                         <h2 className="font-display text-3xl font-medium text-[#191B1B]">
                             Wall Mounting &amp; Fastener Kits
                         </h2>
@@ -112,7 +112,7 @@ export default function Policies({ faqs, assets, factory }: PoliciesPageProps) {
                     </article>
 
                     <article id="returns" className="mm-card p-7 sm:p-8 space-y-4 bg-[#FAFAF8]">
-                        <PackageCheck className="w-5 h-5 text-[#B9653D]" aria-hidden="true" />
+                        <PackageCheck className="w-5 h-5 text-[#C4520F]" aria-hidden="true" />
                         <h2 className="font-display text-3xl font-medium text-[#191B1B]">
                             Transit Inspection &amp; Returns
                         </h2>
@@ -136,7 +136,7 @@ export default function Policies({ faqs, assets, factory }: PoliciesPageProps) {
                     </article>
 
                     <article id="care-privacy" className="mm-card p-7 sm:p-8 space-y-4 bg-[#FAFAF8]">
-                        <ShieldCheck className="w-5 h-5 text-[#B9653D]" aria-hidden="true" />
+                        <ShieldCheck className="w-5 h-5 text-[#C4520F]" aria-hidden="true" />
                         <h2 className="font-display text-3xl font-medium text-[#191B1B]">
                             Steel Care &amp; Inquiry Privacy
                         </h2>

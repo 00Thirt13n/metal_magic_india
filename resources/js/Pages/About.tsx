@@ -52,7 +52,7 @@ export default function About({ assets, factory }: AboutPageProps) {
             {/* Dark Editorial Opening */}
             <section
                 data-nav-theme="dark"
-                className="bg-[#191B1B] text-[#FAFAF8] pt-12 sm:pt-16 pb-16 lg:pb-24 border-b border-[var(--border-dark-subtle)] mm-dark-surface-grain"
+                className="mm-bg-night text-[#FAFAF8] pt-12 sm:pt-16 pb-16 lg:pb-24 border-b border-[var(--border-dark-subtle)]"
             >
                 <div className="mm-container">
                     <nav aria-label="Breadcrumb" className="mb-6">
@@ -92,7 +92,7 @@ export default function About({ assets, factory }: AboutPageProps) {
             {/* Architectural Story & Genuine Installation Photography */}
             <section
                 data-nav-theme="white"
-                className="bg-[#FAFAF8] mm-section border-b border-[var(--border-subtle)]"
+                className="mm-bg-mist mm-section border-b border-[var(--border-subtle)]"
             >
                 <div className="mm-container grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                     <MotionReveal direction="left" className="lg:col-span-7">
@@ -127,7 +127,7 @@ export default function About({ assets, factory }: AboutPageProps) {
             </section>
 
             {/* 5-Stage Mumbai Workshop Process */}
-            <section data-nav-theme="ivory" className="bg-[#F3F0E9] mm-section">
+            <section data-nav-theme="ivory" className="mm-bg-warm mm-section">
                 <div className="mm-container">
                     <div className="max-w-2xl space-y-3 mb-14">
                         <span className="editorial-kicker">Inside Our Sakinaka Floor</span>
@@ -142,7 +142,7 @@ export default function About({ assets, factory }: AboutPageProps) {
                                 key={stage.step}
                                 className="py-7 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-baseline"
                             >
-                                <span className="md:col-span-2 font-mono-tech text-xs text-[#964D2B]">
+                                <span className="md:col-span-2 font-mono-tech text-xs text-[#A8440E]">
                                     STAGE {stage.step}
                                 </span>
                                 <h3 className="md:col-span-4 font-display text-2xl sm:text-3xl font-medium text-[#191B1B]">

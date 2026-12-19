@@ -211,7 +211,7 @@ export const MechanicalProofSection: React.FC<MechanicalProofSectionProps> = ({
             id="mechanical-proof"
             ariaLabelledby="mechanical-proof-heading"
             navTheme="white"
-            className="bg-[var(--surface)] text-[var(--text-primary)] py-16 lg:py-24 px-4 sm:px-8 lg:px-12 border-t border-[var(--border-subtle)]"
+            className="mm-bg-mist text-[var(--text-primary)] py-16 lg:py-24 px-4 sm:px-8 lg:px-12 border-t border-[var(--border-subtle)]"
         >
             <div className="max-w-7xl mx-auto">
                 {/* Deep Graphite Architectural Mechanical Test Bench */}

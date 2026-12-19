@@ -61,7 +61,7 @@ const ContactInner: React.FC<ContactPageProps> = ({ models, finishes, factory })
             {/* Dark Editorial Header */}
             <section
                 data-nav-theme="dark"
-                className="bg-[#191B1B] text-[#FAFAF8] pt-12 sm:pt-16 pb-14 lg:pb-18 border-b border-[var(--border-dark-subtle)] mm-dark-surface-grain"
+                className="mm-bg-night text-[#FAFAF8] pt-12 sm:pt-16 pb-14 lg:pb-18 border-b border-[var(--border-dark-subtle)]"
             >
                 <div className="mm-container">
                     <nav aria-label="Breadcrumb" className="mb-6">
@@ -100,11 +100,11 @@ const ContactInner: React.FC<ContactPageProps> = ({ models, finishes, factory })
             {/* Factory Information Columns */}
             <section
                 data-nav-theme="white"
-                className="bg-[#FAFAF8] mm-section-sm border-b border-[var(--border-subtle)]"
+                className="mm-bg-mist mm-section-sm border-b border-[var(--border-subtle)]"
             >
                 <div className="mm-container grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="mm-card p-6 sm:p-7 space-y-3 bg-[#F3F0E9]/65">
-                        <MapPin className="w-5 h-5 text-[#B9653D]" aria-hidden="true" />
+                        <MapPin className="w-5 h-5 text-[#C4520F]" aria-hidden="true" />
                         <h2 className="font-display text-2xl font-medium text-[#191B1B]">
                             Mumbai Manufacturing Unit
                         </h2>
@@ -118,20 +118,20 @@ const ContactInner: React.FC<ContactPageProps> = ({ models, finishes, factory })
                     </div>
 
                     <div className="mm-card p-6 sm:p-7 space-y-3 bg-[#F3F0E9]/65">
-                        <Phone className="w-5 h-5 text-[#B9653D]" aria-hidden="true" />
+                        <Phone className="w-5 h-5 text-[#C4520F]" aria-hidden="true" />
                         <h2 className="font-display text-2xl font-medium text-[#191B1B]">
                             Phone, WhatsApp &amp; Email
                         </h2>
                         <div className="space-y-2 text-sm">
                             <a
                                 href={`tel:${factory.phone.replace(/\s+/g, '')}`}
-                                className="block font-mono-tech text-[#191B1B] hover:text-[#964D2B] no-underline"
+                                className="block font-mono-tech text-[#191B1B] hover:text-[#A8440E] no-underline"
                             >
                                 {factory.phone}
                             </a>
                             <a
                                 href={`mailto:${factory.email}`}
-                                className="flex items-center gap-2 font-mono-tech text-xs text-[#4D5150] hover:text-[#964D2B] no-underline"
+                                className="flex items-center gap-2 font-mono-tech text-xs text-[#4D5150] hover:text-[#A8440E] no-underline"
                             >
                                 <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>{factory.email}</span>
@@ -151,7 +151,7 @@ const ContactInner: React.FC<ContactPageProps> = ({ models, finishes, factory })
                     </div>
 
                     <div className="mm-card p-6 sm:p-7 space-y-3 bg-[#F3F0E9]/65">
-                        <Building2 className="w-5 h-5 text-[#B9653D]" aria-hidden="true" />
+                        <Building2 className="w-5 h-5 text-[#C4520F]" aria-hidden="true" />
                         <h2 className="font-display text-2xl font-medium text-[#191B1B]">
                             Trade &amp; Society Orders
                         </h2>

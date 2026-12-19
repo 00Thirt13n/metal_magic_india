@@ -1364,7 +1364,7 @@ const ShoeRackScene: React.FC<
                                 [-cabinetWidth / 2 - 0.14, -cabinetHeight / 2, cabinetDepth / 2],
                                 [-cabinetWidth / 2 - 0.14, cabinetHeight / 2, cabinetDepth / 2],
                             ]}
-                            color="#D38660"
+                            color="#F7A04E"
                             lineWidth={1.5}
                         />
                         <Line
@@ -1372,7 +1372,7 @@ const ShoeRackScene: React.FC<
                                 [-cabinetWidth / 2 - 0.17, cabinetHeight / 2, cabinetDepth / 2],
                                 [-cabinetWidth / 2 - 0.11, cabinetHeight / 2, cabinetDepth / 2],
                             ]}
-                            color="#D38660"
+                            color="#F7A04E"
                             lineWidth={1.4}
                         />
                         <Line
@@ -1380,7 +1380,7 @@ const ShoeRackScene: React.FC<
                                 [-cabinetWidth / 2 - 0.17, -cabinetHeight / 2, cabinetDepth / 2],
                                 [-cabinetWidth / 2 - 0.11, -cabinetHeight / 2, cabinetDepth / 2],
                             ]}
-                            color="#D38660"
+                            color="#F7A04E"
                             lineWidth={1.4}
                         />
 
@@ -1400,7 +1400,7 @@ const ShoeRackScene: React.FC<
                                 [cabinetWidth / 2 + 0.05, -cabinetHeight / 2 - 0.08, -cabinetDepth / 2],
                                 [cabinetWidth / 2 + 0.05, -cabinetHeight / 2 - 0.08, cabinetDepth / 2],
                             ]}
-                            color="#D38660"
+                            color="#F7A04E"
                             lineWidth={1.6}
                         />
                     </group>

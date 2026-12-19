@@ -1,5 +1,5 @@
-import React from 'react';
-import { MotionConfig } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
+import { MotionConfig, motion } from 'framer-motion';
 import { Check, ShoppingBag, X } from 'lucide-react';
 import type { AssetsManifest, FactoryInfo } from '@/types/metalmagic';
 import { LenisProvider } from '@/components/LenisProvider';
@@ -7,6 +7,16 @@ import { QuoteBagProvider, useQuoteBag } from '@/context/QuoteBagContext';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { QuoteBagDrawer } from '@/components/QuoteBagDrawer';
+import { LogoSplashPreloader } from '@/components/LogoSplashPreloader';
+import { SECTION_EASE } from '@/components/RevealSection';
+
+/**
+ * Inertia remounts the layout on every visit. The first mount belongs to the brand
+ * splash; later mounts are in-app navigations and get a short content fade instead.
+ * Opacity only: a transform here would become the containing block for the hero's
+ * fixed/pinned scroll scenes.
+ */
+let layoutHasMounted = false;
 
 interface SiteLayoutProps {
     assets: AssetsManifest;
@@ -64,9 +74,16 @@ const SiteLayoutInner: React.FC<SiteLayoutProps> = ({
     children,
 }) => {
     const brandLogo = assets.brands.logo_512 ?? assets.brands.emblem_192;
+    const [isInAppVisit] = useState(() => layoutHasMounted);
+
+    useEffect(() => {
+        layoutHasMounted = true;
+    }, []);
 
     return (
         <MotionConfig reducedMotion="user">
+            <LogoSplashPreloader />
+
             <a href="#main" className="skip-link visually-hidden">
                 Skip to main content
             </a>
@@ -80,7 +97,13 @@ const SiteLayoutInner: React.FC<SiteLayoutProps> = ({
                     transparentOverHero ? '' : 'pt-[82px]'
                 }`}
             >
-                {children}
+                <motion.div
+                    initial={isInAppVisit ? { opacity: 0 } : false}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.32, ease: SECTION_EASE }}
+                >
+                    {children}
+                </motion.div>
             </main>
 
             <SiteFooter emblemSrc={brandLogo} factory={factory} />
