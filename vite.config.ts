@@ -27,6 +27,19 @@ export default defineConfig({
                     if (id.includes('node_modules/gsap/') || id.includes('node_modules/lenis/')) {
                         return 'motion-engine';
                     }
+                    if (
+                        id.includes('node_modules/three/') ||
+                        id.includes('node_modules/@react-three/')
+                    ) {
+                        return 'three-vendor';
+                    }
+                    if (
+                        id.includes('node_modules/react-hook-form/') ||
+                        id.includes('node_modules/zod/') ||
+                        id.includes('node_modules/@hookform/')
+                    ) {
+                        return 'form-validation';
+                    }
                 },
             },
         },

@@ -72,7 +72,7 @@ export default function AdminLogin({ factory, assets }: AdminLoginProps) {
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
                                 aria-invalid={errors.email ? 'true' : undefined}
-                                className="mm-input"
+                                className="mm-modern-input"
                                 placeholder="admin@metalmagicindia.in"
                             />
                             {errors.email && (
@@ -99,7 +99,7 @@ export default function AdminLogin({ factory, assets }: AdminLoginProps) {
                                     value={data.password}
                                     onChange={(e) => setData('password', e.target.value)}
                                     aria-invalid={errors.password ? 'true' : undefined}
-                                    className="mm-input pr-12"
+                                    className="mm-modern-input pr-12"
                                 />
                                 <button
                                     type="button"

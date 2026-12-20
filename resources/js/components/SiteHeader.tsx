@@ -34,9 +34,13 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
     const { totalUnits, openBag } = useQuoteBag();
 
     const [scrolledDown, setScrolledDown] = useState(false);
-    const [detectedTheme, setDetectedTheme] = useState<NavSectionTheme>(
-        transparentOverHero ? 'hero-dark' : 'ivory'
-    );
+    const [detectedTheme, setDetectedTheme] = useState<NavSectionTheme>(() => {
+        if (!transparentOverHero) return 'ivory';
+        if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1024px)').matches) {
+            return 'ivory';
+        }
+        return 'hero-dark';
+    });
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const mobileDialogRef = useRef<HTMLDialogElement | null>(null);
     const pressedOutsideRef = useRef(false);
@@ -194,6 +198,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                         }}
                     >
                         <span
+                            id="nav-brand-logo-slot"
                             className={`relative flex items-center justify-center shrink-0 rounded-full transition-[width,height] duration-300 ${
                                 scrolledDown ? 'w-8 h-8 sm:w-9 sm:h-9' : 'w-8 h-8 sm:w-10 sm:h-10'
                             }`}

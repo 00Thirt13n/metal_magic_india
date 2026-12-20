@@ -162,21 +162,21 @@ class QuoteDashboardController extends Controller
             $query->chunk(200, function ($rows) use ($out) {
                 foreach ($rows as $row) {
                     fputcsv($out, [
-                        $row->reference_code,
-                        $row->status,
-                        $row->created_at?->toDateTimeString(),
-                        $row->customer_name,
-                        $row->phone,
-                        $row->email ?? '',
-                        $row->city,
-                        $row->pincode,
-                        $row->buyer_type,
-                        $row->wall_type,
-                        $row->productModel?->name ?? '',
-                        $row->productFinish?->name ?? '',
+                        $this->sanitizeCsvCell($row->reference_code),
+                        $this->sanitizeCsvCell($row->status),
+                        $this->sanitizeCsvCell($row->created_at?->toDateTimeString() ?? ''),
+                        $this->sanitizeCsvCell($row->customer_name),
+                        $this->sanitizeCsvCell($row->phone),
+                        $this->sanitizeCsvCell($row->email ?? ''),
+                        $this->sanitizeCsvCell($row->city),
+                        $this->sanitizeCsvCell($row->pincode),
+                        $this->sanitizeCsvCell($row->buyer_type),
+                        $this->sanitizeCsvCell($row->wall_type),
+                        $this->sanitizeCsvCell($row->productModel?->name ?? ''),
+                        $this->sanitizeCsvCell($row->productFinish?->name ?? ''),
                         $row->quantity,
                         $row->estimated_total_inr,
-                        $row->notes ?? '',
+                        $this->sanitizeCsvCell($row->notes ?? ''),
                     ]);
                 }
             });
@@ -184,6 +184,20 @@ class QuoteDashboardController extends Controller
             fclose($out);
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    /**
+     * Neutralize spreadsheet formula injection (=, +, -, @, tab, CR) in exported CSV cells.
+     */
+    private function sanitizeCsvCell(?string $value): string
+    {
+        $str = (string) ($value ?? '');
+        if ($str !== '' && preg_match('/^[=+\-@\t\r]/', $str) === 1) {
+            return "'".$str;
+        }
+
+        return $str;
     }
 }

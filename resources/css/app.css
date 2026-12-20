@@ -1258,3 +1258,96 @@ dialog::backdrop {
   transform: rotate(-90deg);
   transform-origin: center;
 }
+
+/* ============================================================================
+   MODERN ARCHITECTURAL FORM INPUTS & MOBILE/TABLET VIEW REFINEMENTS
+   ============================================================================ */
+@layer components {
+  .mm-modern-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.72rem 0.95rem;
+    font-family: inherit;
+    font-size: max(1rem, 0.9375rem);
+    line-height: 1.4;
+    color: var(--mm-charcoal);
+    background-color: #F3F0E9;
+    border: 1.5px solid rgba(25, 27, 27, 0.16);
+    border-radius: 6px;
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .mm-modern-input.has-icon {
+    padding-left: 2.75rem;
+  }
+
+  .mm-modern-input.has-phone-prefix {
+    padding-left: 5.25rem;
+  }
+
+  .mm-modern-input.has-trailing {
+    padding-right: 2.5rem;
+  }
+}
+
+.mm-modern-input::placeholder {
+  color: #848886;
+}
+
+.mm-modern-input:hover:not(:disabled) {
+  border-color: rgba(185, 101, 61, 0.5);
+  background-color: #FAFAF8;
+}
+
+.mm-modern-input:focus {
+  outline: none;
+  background-color: #FFFFFF;
+  border-color: #B9653D;
+  box-shadow: 0 0 0 3px rgba(185, 101, 61, 0.18);
+}
+
+.mm-modern-input.is-error,
+.mm-modern-input:user-invalid {
+  border-color: #B42318;
+  background-color: #FEF3F2;
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.12);
+}
+
+.mm-modern-input.is-valid {
+  border-color: #15803D;
+  background-color: #FFFFFF;
+}
+
+@media (pointer: coarse) {
+  .mm-modern-input {
+    min-height: 50px;
+  }
+}
+
+/* Mobile & Tablet Bottom Quick-Action Dock Clearance */
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mm-section {
+    padding-block: clamp(3rem, 7vw, 4.75rem);
+  }
+}
+
+/* High-Contrast Keyboard Focus Indicators (WCAG 2.4.7 / 1.4.11) */
+:where(a:any-link, button, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2.5px solid #B9653D;
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .mm-modern-input:focus,
+  :where(a:any-link, button, input, select, textarea):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

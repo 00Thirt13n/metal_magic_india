@@ -168,6 +168,25 @@ export interface FrameDrawGeometry {
     viewBox: string;
 }
 
+function lerp(a: number, b: number, t: number): number {
+    return a + (b - a) * t;
+}
+
+/**
+ * Smooth 0..1 blend weight for white-studio framing so transitions across
+ * frames 16..28 (foyer -> studio), 190..200 (studio -> macro), and
+ * 240..250 (macro -> studio) are completely continuous with zero jump at frame 26->27.
+ */
+function computeWhiteStudioBlend(frameIndex: number): number {
+    if (frameIndex <= 16) return 0;
+    if (frameIndex < 28) return smoothstep(16, 28, frameIndex);
+    if (frameIndex <= 190) return 1;
+    if (frameIndex < 200) return 1 - smoothstep(190, 200, frameIndex);
+    if (frameIndex <= 240) return 0;
+    if (frameIndex < 250) return smoothstep(240, 250, frameIndex);
+    return 1;
+}
+
 /**
  * Pure deterministic framing solver shared by BOTH `<canvas>` drawOverscanCoverFrame
  * AND coordinate-locked `<svg>` technical annotation overlays.
@@ -182,38 +201,10 @@ export function computeFrameDrawGeometry(
     isPortraitMode: boolean,
     frameIndex = 1
 ): FrameDrawGeometry {
-    const isWhiteStudioFrame =
-        (frameIndex >= 27 && frameIndex <= 194) || frameIndex >= 246;
     const isMacroDarkFrame = frameIndex >= 195 && frameIndex <= 245;
+    const studioBlend = isPortraitMode ? 0 : computeWhiteStudioBlend(frameIndex);
 
-    if (!isPortraitMode && isWhiteStudioFrame) {
-        const cropX = 0;
-        const cropY = 0;
-        const cropW = srcW * 0.942;
-        const cropH = srcH;
-
-        const scale = Math.min(destWidth / cropW, destHeight / cropH);
-        const fitScale = frameIndex >= 296 ? scale * 0.94 : scale * 0.985;
-        const drawW = cropW * fitScale;
-        const drawH = cropH * fitScale;
-
-        const drawX = Math.max(0, destWidth - drawW - destWidth * 0.015);
-        const drawY = Math.max(destHeight * 0.03, (destHeight - drawH) * 0.56);
-
-        return {
-            cropX,
-            cropY,
-            cropW,
-            cropH,
-            drawX,
-            drawY,
-            drawW,
-            drawH,
-            isWhiteStudioFrame: true,
-            viewBox: `${cropX.toFixed(2)} ${cropY.toFixed(2)} ${cropW.toFixed(2)} ${cropH.toFixed(2)}`,
-        };
-    }
-
+    // 1. Compute full-bleed cover geometry
     const safeLeft = srcW * 0.004;
     const safeTop = isMacroDarkFrame ? srcH * 0.032 : srcH * 0.005;
     const safeW = srcW * 0.948;
@@ -222,37 +213,91 @@ export function computeFrameDrawGeometry(
     const destAspect = destWidth / destHeight;
     const safeAspect = safeW / safeH;
 
-    let cropX = safeLeft;
-    let cropY = safeTop;
-    let cropW = safeW;
-    let cropH = safeH;
+    let coverCropX = safeLeft;
+    let coverCropY = safeTop;
+    let coverCropW = safeW;
+    let coverCropH = safeH;
 
     if (destAspect > safeAspect) {
-        cropH = safeW / destAspect;
-        const maxOffsetY = safeH - cropH;
-        cropY = safeTop + maxOffsetY * (isMacroDarkFrame ? 0.45 : 0.95);
+        coverCropH = safeW / destAspect;
+        const maxOffsetY = safeH - coverCropH;
+        coverCropY = safeTop + maxOffsetY * (isMacroDarkFrame ? 0.45 : 0.95);
     } else {
-        cropW = safeH * destAspect;
-        const maxOffsetX = safeW - cropW;
+        coverCropW = safeH * destAspect;
+        const maxOffsetX = safeW - coverCropW;
         if (isPortraitMode) {
             const targetCenterX = srcW * focalX;
-            const desiredLeft = targetCenterX - cropW * 0.5;
-            cropX = clamp(desiredLeft, safeLeft, safeLeft + maxOffsetX);
+            const desiredLeft = targetCenterX - coverCropW * 0.5;
+            coverCropX = clamp(desiredLeft, safeLeft, safeLeft + maxOffsetX);
         } else {
-            cropX = safeLeft + maxOffsetX * 0.5;
+            coverCropX = safeLeft + maxOffsetX * 0.5;
         }
     }
+
+    if (studioBlend <= 0.0001) {
+        return {
+            cropX: coverCropX,
+            cropY: coverCropY,
+            cropW: coverCropW,
+            cropH: coverCropH,
+            drawX: 0,
+            drawY: 0,
+            drawW: destWidth,
+            drawH: destHeight,
+            isWhiteStudioFrame: false,
+            viewBox: `${coverCropX.toFixed(2)} ${coverCropY.toFixed(2)} ${coverCropW.toFixed(2)} ${coverCropH.toFixed(2)}`,
+        };
+    }
+
+    // 2. Compute contained white-studio geometry
+    const studioCropX = 0;
+    const studioCropY = 0;
+    const studioCropW = srcW * 0.942;
+    const studioCropH = srcH;
+
+    const scale = Math.min(destWidth / studioCropW, destHeight / studioCropH);
+    const fitScale = frameIndex >= 296 ? scale * 0.94 : scale * 0.985;
+    const studioDrawW = studioCropW * fitScale;
+    const studioDrawH = studioCropH * fitScale;
+
+    const studioDrawX = Math.max(0, destWidth - studioDrawW - destWidth * 0.015);
+    const studioDrawY = Math.max(destHeight * 0.03, (destHeight - studioDrawH) * 0.56);
+
+    if (studioBlend >= 0.9999) {
+        return {
+            cropX: studioCropX,
+            cropY: studioCropY,
+            cropW: studioCropW,
+            cropH: studioCropH,
+            drawX: studioDrawX,
+            drawY: studioDrawY,
+            drawW: studioDrawW,
+            drawH: studioDrawH,
+            isWhiteStudioFrame: true,
+            viewBox: `${studioCropX.toFixed(2)} ${studioCropY.toFixed(2)} ${studioCropW.toFixed(2)} ${studioCropH.toFixed(2)}`,
+        };
+    }
+
+    // 3. Smoothly interpolate between cover and studio framing across transition frames
+    const cropX = lerp(coverCropX, studioCropX, studioBlend);
+    const cropY = lerp(coverCropY, studioCropY, studioBlend);
+    const cropW = lerp(coverCropW, studioCropW, studioBlend);
+    const cropH = lerp(coverCropH, studioCropH, studioBlend);
+    const drawX = lerp(0, studioDrawX, studioBlend);
+    const drawY = lerp(0, studioDrawY, studioBlend);
+    const drawW = lerp(destWidth, studioDrawW, studioBlend);
+    const drawH = lerp(destHeight, studioDrawH, studioBlend);
 
     return {
         cropX,
         cropY,
         cropW,
         cropH,
-        drawX: 0,
-        drawY: 0,
-        drawW: destWidth,
-        drawH: destHeight,
-        isWhiteStudioFrame: false,
+        drawX,
+        drawY,
+        drawW,
+        drawH,
+        isWhiteStudioFrame: studioBlend > 0.5,
         viewBox: `${cropX.toFixed(2)} ${cropY.toFixed(2)} ${cropW.toFixed(2)} ${cropH.toFixed(2)}`,
     };
 }
@@ -282,6 +327,8 @@ export function drawOverscanCoverFrame(
     );
 
     ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'medium';
     ctx.globalAlpha = alpha;
     ctx.drawImage(
         source,

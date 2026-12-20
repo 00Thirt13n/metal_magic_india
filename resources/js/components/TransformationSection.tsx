@@ -8,9 +8,9 @@ interface TransformationSectionProps {
 }
 
 const TRANSFORMATION_METRICS = [
-    { value: '+208 mm', label: 'Walkway Width Reclaimed', sub: 'vs. 360 mm floor wood cabinet' },
-    { value: '0 sq ft', label: 'Floor Footprint Used', sub: 'Wall-hung above skirting' },
-    { value: '9 Pairs', label: 'Enclosed in 152 mm', sub: 'Up to Men’s UK 11 sneakers' },
+    { value: '0 sq ft', label: 'Floor Footprint Used', sub: 'Wall-hung cleanly above skirting' },
+    { value: '152 mm', label: 'Ultra-Slim Wall Profile', sub: 'Fits tight apartment foyers' },
+    { value: '9 Pairs', label: 'Off the Floor Instantly', sub: 'Up to Men’s UK 11 sneakers' },
     { value: '20 Min', label: 'Flush Wall Installation', sub: '4 concealed rear anchors' },
 ];
 
@@ -57,8 +57,8 @@ export const TransformationSection: React.FC<TransformationSectionProps> = ({
 
                     <MotionReveal direction="up" delay={0.08} className="lg:col-span-5 space-y-4">
                         <p className="text-sm sm:text-base text-[var(--text-on-dark-muted)] leading-relaxed">
-                            Drag across the same sunlit foyer to compare a cluttered floor-standing
-                            wooden cabinet against the flush 152 mm Metal Magic 3-Shelf Foyer
+                            Drag across the same sunlit foyer to compare everyday footwear scattered
+                            across the floor against the flush 152 mm Metal Magic 3-Shelf Foyer
                             installation. One quiet vertical plane clears the entire floor line.
                         </p>
 
@@ -132,7 +132,7 @@ export const TransformationSection: React.FC<TransformationSectionProps> = ({
                         >
                             <img
                                 src={beforeImage}
-                                alt="Before Metal Magic: same apartment foyer crowded by a bulky wooden shoe box and scattered footwear across the floor"
+                                alt="Before Metal Magic: same apartment foyer with everyday shoes and sandals scattered across the floor along a bare wall"
                                 width={1600}
                                 height={900}
                                 loading="lazy"
@@ -144,7 +144,7 @@ export const TransformationSection: React.FC<TransformationSectionProps> = ({
                         {/* Top Editorial Corner Badges — compact on mobile to prevent center overlap */}
                         <div className="pointer-events-none absolute top-2.5 left-2.5 sm:top-5 sm:left-5 z-10 chip !px-2.5 !py-1 sm:!px-3 sm:!py-1.5 !text-[9px] sm:!text-[10px] bg-[#191B1B]/84 text-[#F3F0E9] border border-white/15 backdrop-blur-sm">
                             <span className="sm:hidden">Before</span>
-                            <span className="hidden sm:inline">Before · Bulky Floor Clutter</span>
+                            <span className="hidden sm:inline">Before · Shoes Scattered on Floor</span>
                         </div>
                         <div className="pointer-events-none absolute top-2.5 right-2.5 sm:top-5 sm:right-5 z-10 chip !px-2.5 !py-1 sm:!px-3 sm:!py-1.5 !text-[9px] sm:!text-[10px] bg-[#B9653D]/92 text-[#FAFAF8] border border-white/20 backdrop-blur-sm">
                             <span className="sm:hidden">After · 152 mm</span>

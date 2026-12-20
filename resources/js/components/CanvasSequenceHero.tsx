@@ -24,8 +24,9 @@ import type { NavSectionTheme } from '@/components/RevealSection';
 import { SplitTextBand } from '@/components/SplitTextBand';
 import { LouverIcon } from '@/components/LouverMotif';
 import { useMotionContext } from '@/components/LenisProvider';
+import { MobileTabletHero } from '@/components/MobileTabletHero';
 
-type HeroMode = 'desktop' | 'split' | 'static';
+type HeroMode = 'desktop' | 'mobile-tablet' | 'static';
 
 interface CanvasSequenceHeroProps {
     chapters: StoryChapter[];
@@ -58,8 +59,7 @@ function getSaveDataEnabled(): boolean {
 const HERO_MEDIA_QUERIES = {
     reducedMotion: '(prefers-reduced-motion: reduce)',
     landscapeCoarseShort: '(orientation: landscape) and (pointer: coarse) and (max-height: 560px)',
-    narrowMobile: '(max-width: 720px)',
-    portraitTablet: '(orientation: portrait) and (max-width: 1024px)',
+    compactViewport: '(max-width: 1024px)',
     portraitCoarse: '(orientation: portrait) and (pointer: coarse)',
 } as const;
 
@@ -75,29 +75,31 @@ function computeInitialHeroMode(): HeroMode {
     if (typeof window === 'undefined') return 'desktop';
     const saveData = getSaveDataEnabled();
     if (
+        window.matchMedia(HERO_MEDIA_QUERIES.compactViewport).matches ||
+        window.matchMedia(HERO_MEDIA_QUERIES.portraitCoarse).matches
+    ) {
+        return 'mobile-tablet';
+    }
+    if (
         window.matchMedia(HERO_MEDIA_QUERIES.reducedMotion).matches ||
         window.matchMedia(HERO_MEDIA_QUERIES.landscapeCoarseShort).matches ||
         saveData
     ) {
         return 'static';
     }
-    if (
-        window.matchMedia(HERO_MEDIA_QUERIES.narrowMobile).matches ||
-        window.matchMedia(HERO_MEDIA_QUERIES.portraitTablet).matches ||
-        window.matchMedia(HERO_MEDIA_QUERIES.portraitCoarse).matches
-    ) {
-        return 'split';
-    }
     return 'desktop';
 }
 
 export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
     chapters,
+    models,
     finishes,
     sequenceManifest,
     onThemeDarknessChange,
     onSelectVariant,
     onStage1Ready,
+    selectedModelSlug,
+    selectedFinishSlug,
 }) => {
     const { scrollToTarget } = useMotionContext();
 
@@ -147,7 +149,9 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
     );
 
     // Mutable hot-path refs
+    const blobsRef = useRef<Map<number, Blob>>(new Map());
     const bitmapsRef = useRef<Map<number, ImageBitmap>>(new Map());
+    const decodingRef = useRef<Set<number>>(new Set());
     const posterImgRef = useRef<HTMLImageElement | null>(null);
     const targetProgressRef = useRef<number>(0);
     const shownProgressRef = useRef<number>(0);
@@ -158,7 +162,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
     const prevBandKsRef = useRef<number[]>(chapters.map((_, i) => (i === 0 ? 1 : 0)));
     const prevDarknessRef = useRef<number>(0);
     const prevNavThemeRef = useRef<NavSectionTheme>(
-        heroMode === 'split' ? 'ivory' : 'hero-dark'
+        heroMode === 'mobile-tablet' ? 'ivory' : 'hero-dark'
     );
     const lastHudWriteRef = useRef<number>(0);
     const lastFrameStringRef = useRef<string>('001');
@@ -198,27 +202,26 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
 
         const mqlReduced = window.matchMedia(HERO_MEDIA_QUERIES.reducedMotion);
         const mqlLandscapeShort = window.matchMedia(HERO_MEDIA_QUERIES.landscapeCoarseShort);
-        const mqlNarrow = window.matchMedia(HERO_MEDIA_QUERIES.narrowMobile);
-        const mqlPortraitTablet = window.matchMedia(HERO_MEDIA_QUERIES.portraitTablet);
+        const mqlCompact = window.matchMedia(HERO_MEDIA_QUERIES.compactViewport);
         const mqlPortraitCoarse = window.matchMedia(HERO_MEDIA_QUERIES.portraitCoarse);
 
         const list = [
             mqlReduced,
             mqlLandscapeShort,
-            mqlNarrow,
-            mqlPortraitTablet,
+            mqlCompact,
             mqlPortraitCoarse,
         ];
 
         const applyHeroMode = () => {
             const saveData = getSaveDataEnabled();
-            if (mqlReduced.matches || mqlLandscapeShort.matches || saveData || sequenceFailed) {
-                setHeroMode('static');
+            if (mqlCompact.matches || mqlPortraitCoarse.matches) {
+                setHeroMode('mobile-tablet');
                 onStage1Ready?.();
                 return;
             }
-            if (mqlNarrow.matches || mqlPortraitTablet.matches || mqlPortraitCoarse.matches) {
-                setHeroMode('split');
+            if (mqlReduced.matches || mqlLandscapeShort.matches || saveData || sequenceFailed) {
+                setHeroMode('static');
+                onStage1Ready?.();
                 return;
             }
             setHeroMode('desktop');
@@ -233,7 +236,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
 
     // Sync initial nav theme whenever heroMode switches (always notify header cleanly)
     useEffect(() => {
-        const nextTheme: NavSectionTheme = heroMode === 'split' ? 'ivory' : 'hero-dark';
+        const nextTheme: NavSectionTheme = heroMode === 'mobile-tablet' ? 'ivory' : 'hero-dark';
         prevNavThemeRef.current = nextTheme;
         if (stageRef.current) {
             stageRef.current.setAttribute('data-nav-theme', nextTheme);
@@ -243,25 +246,100 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
 
     const activeTier = useMemo(() => {
         if (typeof window === 'undefined') return sequenceManifest.tiers.desktop;
-        const w = window.innerWidth;
-        if (w <= 720) return sequenceManifest.tiers.mobile;
-        if (w <= 1023) return sequenceManifest.tiers.tablet;
-        return sequenceManifest.tiers.desktop;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const effectiveW = window.innerWidth * dpr;
+        if (effectiveW > 2200) return sequenceManifest.tiers.desktop;
+        if (effectiveW >= 1000) return sequenceManifest.tiers.tablet;
+        return sequenceManifest.tiers.mobile;
     }, [sequenceManifest, heroMode]);
 
-    const getBestAvailableBitmap = useCallback((desiredFrame: number): ImageBitmap | null => {
-        const map = bitmapsRef.current;
-        const exact = map.get(desiredFrame);
-        if (exact) return exact;
-
-        for (let offset = 1; offset <= 300; offset++) {
-            const down = map.get(desiredFrame - offset);
-            if (down) return down;
-            const up = map.get(desiredFrame + offset);
-            if (up) return up;
-        }
-        return null;
+    const getDecodeDimensions = useCallback(() => {
+        if (typeof window === 'undefined') return { w: 1920, h: 1080 };
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const w = Math.min(2560, Math.max(1280, Math.round(window.innerWidth * dpr)));
+        const h = Math.round((w * 9) / 16);
+        return { w, h };
     }, []);
+
+    const decodeBlobToLru = useCallback(
+        async (frameNum: number): Promise<boolean> => {
+            if (bitmapsRef.current.has(frameNum) || decodingRef.current.has(frameNum)) {
+                return bitmapsRef.current.has(frameNum);
+            }
+            // Prevent decoder thread saturation while fast-scrolling
+            if (decodingRef.current.size >= 3) return false;
+            const blob = blobsRef.current.get(frameNum);
+            if (!blob) return false;
+
+            decodingRef.current.add(frameNum);
+            try {
+                const { w, h } = getDecodeDimensions();
+                const bitmap = await createImageBitmap(blob, {
+                    resizeWidth: w,
+                    resizeHeight: h,
+                    resizeQuality: 'medium',
+                });
+                // Guard if loader cleared blobs while decoding
+                if (!blobsRef.current.has(frameNum)) {
+                    bitmap.close();
+                    return false;
+                }
+                const map = bitmapsRef.current;
+                map.set(frameNum, bitmap);
+
+                // Evict oldest non-variant frames beyond LRU budget (smooth scrubbing + safe VRAM)
+                const MAX_BITMAPS = 120;
+                if (map.size > MAX_BITMAPS) {
+                    for (const [key, bmp] of map.entries()) {
+                        if (map.size <= MAX_BITMAPS) break;
+                        if (key === frameNum || VARIANT_FRAMES.includes(key as (typeof VARIANT_FRAMES)[number])) {
+                            continue;
+                        }
+                        bmp.close();
+                        map.delete(key);
+                    }
+                }
+                return true;
+            } catch {
+                return false;
+            } finally {
+                decodingRef.current.delete(frameNum);
+            }
+        },
+        [getDecodeDimensions]
+    );
+
+    const getBestAvailableBitmap = useCallback(
+        (desiredFrame: number): ImageBitmap | null => {
+            const map = bitmapsRef.current;
+            const exact = map.get(desiredFrame);
+            if (exact) {
+                // Touch LRU
+                map.delete(desiredFrame);
+                map.set(desiredFrame, exact);
+                return exact;
+            }
+
+            // Trigger async decode of desired frame from in-memory blob
+            if (blobsRef.current.has(desiredFrame)) {
+                void decodeBlobToLru(desiredFrame).then((ok) => {
+                    if (ok) kickRenderLoopRef.current();
+                });
+            }
+
+            for (let offset = 1; offset <= 300; offset++) {
+                const down = map.get(desiredFrame - offset);
+                if (down) return down;
+                const up = map.get(desiredFrame + offset);
+                if (up) return up;
+            }
+            return null;
+        },
+        [decodeBlobToLru]
+    );
+
+    const kickRenderLoopRef = useRef<() => void>(() => {});
+    const lastPaintedKeyRef = useRef<string>('');
 
     const renderCanvasFrame = useCallback(
         (frameIndex: number, nowMs: number) => {
@@ -271,16 +349,17 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
             if (!ctx) return;
 
             const rect = canvas.getBoundingClientRect();
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
             const targetW = Math.max(1, Math.round(rect.width * dpr));
             const targetH = Math.max(1, Math.round(rect.height * dpr));
 
-            if (canvas.width !== targetW || canvas.height !== targetH) {
+            const resized = canvas.width !== targetW || canvas.height !== targetH;
+            if (resized) {
                 canvas.width = targetW;
                 canvas.height = targetH;
             }
 
-            const isPortrait = heroMode === 'split';
+            const isPortrait = false;
             const focalX = computePortraitFocalX(frameIndex);
 
             if (
@@ -300,6 +379,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
 
             const cf = crossfadeRef.current;
             if (cf.active) {
+                lastPaintedKeyRef.current = '';
                 const elapsed = nowMs - cf.startMs;
                 const t = clamp(elapsed / cf.durationMs, 0, 1);
                 const fromBmp = getBestAvailableBitmap(cf.fromFrame) ?? posterImgRef.current;
@@ -338,9 +418,27 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                 return;
             }
 
+            const hasExact = bitmapsRef.current.has(frameIndex);
+            const paintKey = `${frameIndex}:${hasExact ? 1 : 0}:${targetW}x${targetH}`;
+            if (!resized && paintKey === lastPaintedKeyRef.current) {
+                return;
+            }
+
             const bmp = getBestAvailableBitmap(frameIndex) ?? posterImgRef.current;
+            // Gently pre-decode ±2 neighbor frames without saturating decoder
+            for (let delta = 1; delta <= 2; delta++) {
+                const nextF = frameIndex + delta;
+                const prevF = frameIndex - delta;
+                if (nextF <= 300 && blobsRef.current.has(nextF) && !bitmapsRef.current.has(nextF)) {
+                    void decodeBlobToLru(nextF);
+                }
+                if (prevF >= 1 && blobsRef.current.has(prevF) && !bitmapsRef.current.has(prevF)) {
+                    void decodeBlobToLru(prevF);
+                }
+            }
             if (!bmp) return;
 
+            lastPaintedKeyRef.current = paintKey;
             ctx.fillStyle = frameIndex >= 200 && frameIndex <= 238 ? '#191B1B' : '#FFFFFF';
             ctx.fillRect(0, 0, targetW, targetH);
             drawOverscanCoverFrame(
@@ -354,7 +452,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                 frameIndex
             );
         },
-        [getBestAvailableBitmap, heroMode]
+        [decodeBlobToLru, getBestAvailableBitmap, heroMode]
     );
 
     const applyVisualState = useCallback(
@@ -394,7 +492,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                 syncStageNavTheme(nextTheme);
                 const nextBarDark = mapped.frame <= 24 || (mapped.frame >= 196 && mapped.frame <= 244);
                 setBarDarkPolarity((prev) => (prev === nextBarDark ? prev : nextBarDark));
-            } else if (heroMode === 'split') {
+            } else if (heroMode === 'mobile-tablet') {
                 syncStageNavTheme('ivory');
             }
 
@@ -456,7 +554,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
     );
 
     const kickRenderLoop = useCallback(() => {
-        if (rafIdRef.current !== null || heroMode === 'static') return;
+        if (rafIdRef.current !== null || heroMode !== 'desktop') return;
 
         const tick = (nowMs: number) => {
             if (!isHeroIntersectingRef.current) {
@@ -494,6 +592,10 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
     }, [applyVisualState, heroMode]);
 
     useEffect(() => {
+        kickRenderLoopRef.current = kickRenderLoop;
+    }, [kickRenderLoop]);
+
+    useEffect(() => {
         const stage = stageRef.current;
         if (!stage) return;
 
@@ -502,7 +604,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                 const entry = entries[0];
                 const inView = Boolean(entry?.isIntersecting);
                 isHeroIntersectingRef.current = inView;
-                if (inView && heroMode !== 'static') {
+                if (inView && heroMode === 'desktop') {
                     kickRenderLoop();
                 } else if (!inView) {
                     onThemeDarknessChange?.(0);
@@ -516,7 +618,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
     }, [heroMode, kickRenderLoop, onThemeDarknessChange]);
 
     useEffect(() => {
-        if (heroMode === 'static') {
+        if (heroMode !== 'desktop') {
             onThemeDarknessChange?.(0);
             return;
         }
@@ -555,7 +657,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
 
     // Progressive 2-stage 300-frame bitmap loader
     useEffect(() => {
-        if (heroMode === 'static') return;
+        if (heroMode !== 'desktop') return;
 
         const controller = new AbortController();
         const { signal } = controller;
@@ -565,8 +667,10 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
         let decodedCount = 0;
         let failedCount = 0;
 
+        blobsRef.current.clear();
         bitmapsRef.current.forEach((bmp) => bmp.close());
         bitmapsRef.current.clear();
+        decodingRef.current.clear();
         setStage1Ready(false);
         setLoadProgress(0);
 
@@ -597,7 +701,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
         const buildUrl = (frameNum: number) =>
             activeTier.pattern.replace('{index}', formatFrameNumber(frameNum));
 
-        const loadFrame = async (frameNum: number): Promise<boolean> => {
+        const loadFrame = async (frameNum: number, decodeImmediately: boolean): Promise<boolean> => {
             try {
                 const response = await fetch(buildUrl(frameNum), {
                     signal,
@@ -606,12 +710,10 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const blob = await response.blob();
                 if (cancelled) return false;
-                const bitmap = await createImageBitmap(blob);
-                if (cancelled) {
-                    bitmap.close();
-                    return false;
+                blobsRef.current.set(frameNum, blob);
+                if (decodeImmediately) {
+                    await decodeBlobToLru(frameNum);
                 }
-                bitmapsRef.current.set(frameNum, bitmap);
                 decodedCount++;
                 resetWatchdog();
                 return true;
@@ -621,14 +723,18 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
             }
         };
 
-        const runPool = async (queue: number[], onStep?: () => void) => {
+        const runPool = async (
+            queue: number[],
+            decodeImmediately: boolean,
+            onStep?: () => void
+        ) => {
             let cursor = 0;
             const concurrency = 6;
 
             const worker = async () => {
                 while (!cancelled && cursor < queue.length) {
                     const frameNum = queue[cursor++];
-                    await loadFrame(frameNum);
+                    await loadFrame(frameNum, decodeImmediately);
                     onStep?.();
                 }
             };
@@ -640,7 +746,7 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
 
         (async () => {
             let stage1Done = 0;
-            await runPool(stage1Queue, () => {
+            await runPool(stage1Queue, true, () => {
                 if (cancelled) return;
                 stage1Done++;
                 const ratio = clamp(stage1Done / stage1Queue.length, 0, 1);
@@ -665,7 +771,8 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
             onStage1Ready?.();
             kickRenderLoop();
 
-            await runPool(stage2Queue, () => {
+            // Stage 2: fetch remaining 4K blobs into memory; LRU decodes on-demand around scroll
+            await runPool(stage2Queue, false, () => {
                 if (!cancelled && decodedCount % 25 === 0) {
                     kickRenderLoop();
                 }
@@ -678,10 +785,12 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
             cancelled = true;
             controller.abort();
             if (watchdogTimer !== null) window.clearTimeout(watchdogTimer);
+            blobsRef.current.clear();
             bitmapsRef.current.forEach((bmp) => bmp.close());
             bitmapsRef.current.clear();
+            decodingRef.current.clear();
         };
-    }, [activeTier, heroMode, kickRenderLoop, onStage1Ready, sequenceManifest.frame_count]);
+    }, [activeTier, decodeBlobToLru, heroMode, kickRenderLoop, onStage1Ready, sequenceManifest.frame_count]);
 
     const handleVariantPillClick = useCallback(
         (frame: number, modelSlug: string, finishSlug: string, idx: number) => {
@@ -724,7 +833,6 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
         scrollToChapter(1);
     }, [scrollToChapter]);
 
-    const activeChapter = chapters[activeChapterIdx] ?? chapters[0];
 
     // =========================================================================
     // STATIC HERO MODE (Reduced Motion / Save-Data / Landscape Short)
@@ -810,218 +918,17 @@ export const CanvasSequenceHero: React.FC<CanvasSequenceHeroProps> = ({
     }
 
     // =========================================================================
-    // PORTRAIT MOBILE SPLIT-STAGE SCROLL MODE
+    // DEDICATED MOBILE & TABLET VIEW (<= 1024px / Portrait Coarse)
     // =========================================================================
-    if (heroMode === 'split') {
-        const isLastChapter = activeChapterIdx === chapters.length - 1;
-
+    if (heroMode === 'mobile-tablet') {
         return (
-            <section
-                ref={stageRef}
-                data-hero-mode="split"
-                data-nav-theme="ivory"
-                aria-label="Metal Magic India interactive 3D product story"
-                className="hero-stage"
-            >
-                <div className="hero-sticky">
-                    <div className="hero-split-visual">
-                        <picture className="absolute inset-0 w-full h-full pointer-events-none select-none">
-                            <source srcSet={sequenceManifest.poster_avif} type="image/avif" />
-                            <img
-                                ref={posterImgRef}
-                                src={sequenceManifest.poster_webp}
-                                alt="Metal Magic India slim wall-mounted steel shoe rack"
-                                width={sequenceManifest.poster_width}
-                                height={sequenceManifest.poster_height}
-                                fetchPriority="high"
-                                decoding="sync"
-                                className="w-full h-full object-cover object-bottom"
-                            />
-                        </picture>
-
-                        <canvas
-                            ref={canvasRef}
-                            aria-hidden="true"
-                            tabIndex={-1}
-                            className="hero-canvas z-[2]"
-                        />
-
-                        {!stage1Ready && (
-                            <div
-                                aria-hidden="true"
-                                className="absolute bottom-3 right-3 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-[2px] bg-[#FAFAF8]/95 text-[#191B1B] border border-[var(--border-subtle)] backdrop-blur-md"
-                            >
-                                <svg width="18" height="18" viewBox="0 0 48 48">
-                                    <circle
-                                        cx="24"
-                                        cy="24"
-                                        r="20"
-                                        fill="none"
-                                        stroke="rgba(25,27,27,0.12)"
-                                        strokeWidth="4"
-                                    />
-                                    <circle
-                                        cx="24"
-                                        cy="24"
-                                        r="20"
-                                        fill="none"
-                                        stroke="var(--mm-copper)"
-                                        strokeWidth="4"
-                                        strokeLinecap="round"
-                                        className="loader-ring-circle"
-                                        style={{ '--ld': loadProgress } as React.CSSProperties}
-                                    />
-                                </svg>
-                                <span className="font-mono-tech text-[10px] font-medium tracking-[0.1em]">
-                                    {Math.round(loadProgress * 100)}%
-                                </span>
-                            </div>
-                        )}
-
-                        <div className="absolute bottom-3 left-3 z-20 chip bg-[#191B1B]/86 text-[#FAFAF8] border border-white/15">
-                            <LouverIcon size={14} className="text-[var(--mm-copper-light)]" />
-                            <span>{frameReadout} / 300 · 152MM</span>
-                        </div>
-                    </div>
-
-                    <div className="hero-split-copy">
-                        <span className="font-mono-tech text-[9.5px] uppercase tracking-[0.16em] text-[#964D2B] mb-1.5">
-                            0{activeChapterIdx + 1} / 0{chapters.length} ·{' '}
-                            {CHAPTER_SHORT_LABELS[activeChapterIdx] ?? activeChapter.kicker}
-                        </span>
-
-                        {activeChapterIdx === 0 ? (
-                            <h1 className="font-display font-medium text-[2.1rem] leading-[1.02] text-[#191B1B] max-w-[15ch]">
-                                {activeChapter.headline}
-                            </h1>
-                        ) : (
-                            <>
-                                <h1 className="visually-hidden">{chapters[0]?.headline}</h1>
-                                <h2 className="font-display font-medium text-[1.95rem] leading-[1.03] text-[#191B1B] max-w-[16ch]">
-                                    {activeChapter.headline}
-                                </h2>
-                            </>
-                        )}
-
-                        <p className="mt-2.5 text-[0.9rem] leading-relaxed text-[#4D5150] max-w-[42ch]">
-                            {activeChapter.subline}
-                        </p>
-
-                        {activeChapterIdx === 0 ? (
-                            <div className="mt-4 flex flex-wrap gap-2.5">
-                                <a
-                                    href="#collection"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        scrollToTarget('#collection');
-                                    }}
-                                    className="btn btn-primary flex-1 text-[11px] py-3 px-4"
-                                >
-                                    <span>Explore Collection</span>
-                                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                                </a>
-                                <button
-                                    type="button"
-                                    onClick={handleStepIntoStory}
-                                    className="btn btn-ghost-light text-[11px] py-3 px-4"
-                                >
-                                    <span>Scroll Story</span>
-                                    <ArrowDown className="w-3.5 h-3.5 text-[#B9653D]" aria-hidden="true" />
-                                </button>
-                            </div>
-                        ) : isLastChapter ? (
-                            <div className="mt-3.5 space-y-3">
-                                <div className="grid grid-cols-2 gap-1.5">
-                                    {sequenceManifest.variants.map((variant, vIdx) => {
-                                        const active = vIdx === activeVariantIdx;
-                                        const parsed = parseVariantLabel(variant.label);
-                                        const matchedFinish = finishes.find(
-                                            (f) => f.slug === variant.finish_slug
-                                        );
-                                        return (
-                                            <button
-                                                key={variant.frame}
-                                                type="button"
-                                                onClick={() =>
-                                                    handleVariantPillClick(
-                                                        variant.frame,
-                                                        variant.model_slug,
-                                                        variant.finish_slug,
-                                                        vIdx
-                                                    )
-                                                }
-                                                aria-pressed={active}
-                                                className={`flex items-center gap-2 px-2.5 py-2 rounded-[2px] text-left border cursor-pointer transition-colors ${
-                                                    active
-                                                        ? 'bg-[#191B1B] text-[#FAFAF8] border-[#191B1B]'
-                                                        : 'bg-[#F3F0E9] text-[#191B1B] border-[var(--border-subtle)]'
-                                                }`}
-                                            >
-                                                <span
-                                                    aria-hidden="true"
-                                                    className="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0"
-                                                    style={{
-                                                        backgroundColor:
-                                                            matchedFinish?.door_hex ?? '#414946',
-                                                    }}
-                                                />
-                                                <span className="min-w-0 leading-tight">
-                                                    <span className="block text-[11px] font-semibold truncate">
-                                                        {parsed.title}
-                                                    </span>
-                                                    <span className="block font-mono-tech text-[9.5px] opacity-75 truncate">
-                                                        {parsed.subtitle}
-                                                    </span>
-                                                </span>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                                <div className="flex flex-wrap gap-2">
-                                    <Link
-                                        href="/collection"
-                                        className="btn btn-primary flex-1 text-[11px] py-2.5 px-4"
-                                    >
-                                        View Collection
-                                    </Link>
-                                    <a
-                                        href="#quote-form"
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            scrollToTarget('#quote-form');
-                                        }}
-                                        className="btn btn-secondary flex-1 text-[11px] py-2.5 px-4"
-                                    >
-                                        Factory Quote
-                                    </a>
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="mt-auto pt-4 flex items-center gap-1.5">
-                                {chapters.map((ch, idx) => (
-                                    <button
-                                        key={ch.id}
-                                        type="button"
-                                        onClick={() => scrollToChapter(idx)}
-                                        aria-label={`Jump to chapter ${idx + 1}: ${ch.headline}`}
-                                        className="h-[4px] rounded-full transition-all duration-300 cursor-pointer border-0 p-0"
-                                        style={{
-                                            width: idx === activeChapterIdx ? '24px' : '8px',
-                                            backgroundColor:
-                                                idx === activeChapterIdx
-                                                    ? 'var(--mm-copper)'
-                                                    : 'rgba(25, 27, 27, 0.16)',
-                                        }}
-                                    />
-                                ))}
-                                <span className="ml-auto font-mono-tech text-[9.5px] tracking-[0.14em] uppercase text-[#6C706E]">
-                                    Scroll to inspect
-                                </span>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </section>
+            <MobileTabletHero
+                models={models}
+                finishes={finishes}
+                selectedModelSlug={selectedModelSlug}
+                selectedFinishSlug={selectedFinishSlug}
+                onSelectVariant={onSelectVariant}
+            />
         );
     }
 

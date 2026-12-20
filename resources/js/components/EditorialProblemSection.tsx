@@ -15,8 +15,8 @@ const ENTRYWAY_FRICTIONS = [
     },
     {
         index: '02',
-        title: 'Bulky wood steals half the passage',
-        detail: 'Conventional wooden shoe cabinets project 350 to 400 mm into narrow urban corridors, clipping inward-swinging doors and trapping dust beneath floor-standing legs.',
+        title: 'Narrow corridors leave no room for bulky furniture',
+        detail: 'Most urban apartment passages are barely 950 mm wide—so families leave shoes loose on the floor rather than sacrificing walkway clearance to deep 360 mm floor racks.',
     },
     {
         index: '03',
@@ -78,19 +78,19 @@ export const EditorialProblemSection: React.FC<EditorialProblemSectionProps> = (
                             <div className="relative overflow-hidden rounded-[2px] bg-[#E1DBD0]">
                                 <img
                                     src={problemImage}
-                                    alt="Narrow contemporary apartment entrance corridor cluttered with scattered everyday shoes and a bulky protruding wooden shoe cabinet"
+                                    alt="Narrow contemporary apartment entrance corridor with everyday shoes, sandals, and sneakers scattered across the floor with no shoe rack"
                                     width={1600}
                                     height={900}
                                     loading="lazy"
                                     className="w-full aspect-[16/10] sm:aspect-[16/10] object-cover"
                                 />
                                 <div className="absolute bottom-3.5 left-3.5 chip bg-[#191B1B]/86 text-[#FAFAF8] backdrop-blur-xs">
-                                    Everyday Reality · 360 mm Floor Intrusion
+                                    Everyday Reality · Unorganized Floor Clutter
                                 </div>
                             </div>
                             <figcaption className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[#6C706E]">
-                                <span>Narrow Urban Corridor · Bulky Floor Storage</span>
-                                <span>Unusable Floor Skirting</span>
+                                <span>Narrow Urban Corridor · Shoes Scattered on Floor</span>
+                                <span>No Wall Storage Installed</span>
                             </figcaption>
                         </figure>
                     </MotionReveal>
