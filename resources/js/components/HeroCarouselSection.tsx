@@ -5,9 +5,6 @@ import {
     ArrowUpRight,
     ChevronLeft,
     ChevronRight,
-    Pause,
-    Play,
-    ShieldCheck,
 } from 'lucide-react';
 import type { FactoryInfo, HeroSlide, ProductFinish, ProductModel } from '@/types/metalmagic';
 import { formatInr } from '@/lib/sequenceEngine';
@@ -31,7 +28,6 @@ export const HeroCarouselSection: React.FC<HeroCarouselSectionProps> = ({
     slides,
     models,
     finishes,
-    factory,
     onSelectSlideConfig,
 }) => {
     const { reducedMotion, scrollToTarget } = useMotionContext();
@@ -39,8 +35,6 @@ export const HeroCarouselSection: React.FC<HeroCarouselSectionProps> = ({
     const sectionRef = useRef<HTMLElement | null>(null);
     const trackRef = useRef<HTMLDivElement | null>(null);
     const [activeIdx, setActiveIdx] = useState<number>(0);
-    const [userPaused, setUserPaused] = useState<boolean>(false);
-    const [interactionPaused, setInteractionPaused] = useState<boolean>(false);
     const [announcement, setAnnouncement] = useState<string>('');
     const [progressKey, setProgressKey] = useState<number>(0);
 
@@ -58,7 +52,7 @@ export const HeroCarouselSection: React.FC<HeroCarouselSectionProps> = ({
     const overflowUnlockRafsRef = useRef<number[]>([]);
 
     const slideCount = slides.length;
-    const isAutoplayActive = !reducedMotion && !userPaused && !interactionPaused && slideCount > 1;
+    const isAutoplayActive = !reducedMotion && slideCount > 1;
 
     const slideMetaList = useMemo(() => {
         return slides.map((slide) => {
@@ -317,6 +311,7 @@ export const HeroCarouselSection: React.FC<HeroCarouselSectionProps> = ({
                             hasInteractedRef.current = true;
                             currentIdxRef.current = nearest;
                             setActiveIdx(nearest);
+                            setProgressKey((k) => k + 1);
                         }
                     });
                 }
@@ -357,7 +352,7 @@ export const HeroCarouselSection: React.FC<HeroCarouselSectionProps> = ({
         slideCount,
     ]);
 
-    // Gentle auto-advance with automatic pause on hover/focus/hidden tab/reduced motion
+    // Continuous auto-advance (respects reduced motion and hidden tabs; does not pause on hover)
     useEffect(() => {
         if (!isAutoplayActive) return;
 
@@ -403,18 +398,10 @@ export const HeroCarouselSection: React.FC<HeroCarouselSectionProps> = ({
             data-nav-theme="hero-dark"
             aria-roledescription="carousel"
             aria-label="Metal Magic India wall-mounted steel storage showcase"
-            onMouseEnter={() => setInteractionPaused(true)}
-            onMouseLeave={() => setInteractionPaused(false)}
-            onFocusCapture={() => setInteractionPaused(true)}
-            onBlurCapture={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                    setInteractionPaused(false);
-                }
-            }}
-            className="relative w-full bg-[#191B1B] text-[#FAFAF8] overflow-x-clip"
+            className="relative w-full min-h-[calc(100svh-61px)] md:h-[100svh] md:min-h-[600px] flex flex-col bg-[#191B1B] text-[#FAFAF8] overflow-x-clip"
         >
             {/* Primary Carousel Stage */}
-            <div className="relative w-full">
+            <div className="relative w-full flex-1 flex flex-col md:block md:min-h-0">
                 {/* Previous / Next Controls placed BEFORE the track in DOM order (Modern Web Guidance) */}
                 <div className="pointer-events-none hidden md:flex items-center justify-between absolute inset-x-4 xl:inset-x-7 top-1/2 -translate-y-1/2 z-30">
                     <button
@@ -448,9 +435,9 @@ export const HeroCarouselSection: React.FC<HeroCarouselSectionProps> = ({
                     aria-label="Architectural showcase slides"
                     data-testid="hero-carousel-track"
                     onKeyDown={handleTrackKeyDown}
-                    className="mm-hero-carousel-track"
+                    className="mm-hero-carousel-track flex-1 md:h-full"
                 >
-                    {slideMetaList.map(({ slide, model, finish, unitPrice }, idx) => {
+                    {slideMetaList.map(({ slide, model, unitPrice }, idx) => {
                         const isFirst = idx === 0;
                         const avifSrcSet = buildSrcSet(slide.base_path, slide.widths, 'avif');
                         const webpSrcSet = buildSrcSet(slide.base_path, slide.widths, 'webp');
@@ -463,7 +450,7 @@ export const HeroCarouselSection: React.FC<HeroCarouselSectionProps> = ({
                                 aria-roledescription="slide"
                                 aria-label={`${idx + 1} of ${slideCount}: ${slide.short_label}`}
                                 data-slide-id={slide.id}
-                                className="mm-hero-carousel-slide relative flex flex-col md:block md:min-h-[76svh] lg:min-h-[78svh] xl:min-h-[80svh] max-h-[760px] bg-[#191B1B]"
+                                className="mm-hero-carousel-slide relative flex flex-col md:block md:h-full bg-[#191B1B]"
                             >
                                 {/* Mobile Header Clearance Spacer */}
                                 <div className="h-[72px] shrink-0 md:hidden bg-[#191B1B]" aria-hidden="true" />
@@ -523,7 +510,7 @@ export const HeroCarouselSection: React.FC<HeroCarouselSectionProps> = ({
                                 </div>
 
                                 {/* Editorial Content Overlay (Desktop) / Grounded Charcoal Architectural Panel (Mobile) */}
-                                <div className="relative z-10 flex-1 flex flex-col justify-between md:min-h-[76svh] lg:min-h-[78svh] xl:min-h-[80svh] max-h-[760px] md:pt-[86px] md:pb-12">
+                                <div className="relative z-10 flex-1 flex flex-col justify-between md:h-full md:pt-[86px] md:pb-20">
                                     <div className="mm-container flex-1 flex flex-col justify-center py-5 sm:py-7 md:py-10 md:pl-14 xl:pl-16">
                                         <div className="max-w-xl lg:max-w-[35rem]">
                                             <div className="editorial-kicker-dark !text-[#E4A17B] mb-3.5 md:mb-5">
@@ -590,48 +577,6 @@ export const HeroCarouselSection: React.FC<HeroCarouselSectionProps> = ({
                                             </div>
                                         </div>
                                     </div>
-
-                                    {/* Desktop Floating Architectural Spec Plate (Bottom-Right) */}
-                                    {model && (
-                                        <Link
-                                            href={`/products/${model.slug}`}
-                                            className="hidden lg:flex items-center gap-3.5 absolute right-14 xl:right-20 bottom-10 z-20 px-4 py-3 bg-[#191B1B]/88 hover:bg-[#191B1B] backdrop-blur-md border border-white/28 hover:border-[var(--mm-copper-light)] rounded-[2px] text-[#FAFAF8] no-underline group transition-colors shadow-xl"
-                                        >
-                                            <span
-                                                aria-hidden="true"
-                                                className="w-7 h-7 rounded-full border border-white/30 overflow-hidden grid grid-cols-2 shrink-0"
-                                            >
-                                                <span
-                                                    style={{
-                                                        backgroundColor:
-                                                            finish?.frame_hex ?? '#F2F1ED',
-                                                    }}
-                                                />
-                                                <span
-                                                    style={{
-                                                        backgroundColor:
-                                                            finish?.door_hex ?? '#414946',
-                                                    }}
-                                                />
-                                            </span>
-                                            <div className="min-w-0">
-                                                <div className="text-sm font-medium text-[#FAFAF8] flex items-center gap-2">
-                                                    <span>{model.name}</span>
-                                                    <span className="opacity-45">·</span>
-                                                    <span className="font-mono-tech text-xs text-[var(--mm-copper-light)]">
-                                                        {formatInr(unitPrice)}
-                                                    </span>
-                                                </div>
-                                                <div className="font-mono-tech text-[10px] text-[#E6E5E0]">
-                                                    {model.pair_capacity} Pairs · {model.depth_mm} mm Depth
-                                                </div>
-                                            </div>
-                                            <ArrowRight
-                                                className="w-4 h-4 text-[var(--mm-copper-light)] transition-transform duration-200 group-hover:translate-x-1 shrink-0"
-                                                aria-hidden="true"
-                                            />
-                                        </Link>
-                                    )}
                                 </div>
                             </article>
                         );
@@ -644,13 +589,13 @@ export const HeroCarouselSection: React.FC<HeroCarouselSectionProps> = ({
                 </p>
             </div>
 
-            {/* Bottom Carousel Controls, Direct Markers & Architectural Trust Strip */}
-            <div className="relative z-20 border-t border-[rgba(243,240,233,0.14)] bg-[#151717]">
-                <div className="mm-container py-3.5 sm:py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-                    {/* Direct Slide Navigation Markers */}
+            {/* Minimal Scroll Timer & Slide Progress Bar (floats seamlessly over bottom edge on desktop) */}
+            <div className="relative md:absolute md:inset-x-0 md:bottom-0 z-20 border-t border-[rgba(243,240,233,0.12)] md:border-t-0 bg-[#151717] md:bg-transparent md:bg-gradient-to-t md:from-[#131515]/80 md:via-[#131515]/32 md:to-transparent">
+                <div className="mm-container py-2 md:py-4 flex items-center justify-between gap-4">
+                    {/* Minimal Segmented Scroll-Time Progress Track */}
                     <nav
                         aria-label="Choose a showcase slide"
-                        className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 lg:pb-0 scrollbar-none"
+                        className="flex items-center gap-2 flex-1 max-w-md"
                     >
                         {slides.map((slide, idx) => {
                             const isActive = idx === activeIdx;
@@ -662,55 +607,43 @@ export const HeroCarouselSection: React.FC<HeroCarouselSectionProps> = ({
                                     aria-label={`Go to slide ${idx + 1}: ${slide.short_label}`}
                                     aria-current={isActive ? 'true' : undefined}
                                     onClick={() => goToSlideMarker(idx)}
-                                    className={`relative group flex items-center gap-2 px-3 py-2 min-h-[38px] rounded-[2px] border text-left transition-all shrink-0 cursor-pointer overflow-hidden ${
-                                        isActive
-                                            ? 'bg-[#252727] border-[var(--mm-copper-light)] text-[#FAFAF8]'
-                                            : 'bg-[#1D1F1F] border-white/25 text-[#E4E3DE] hover:text-[#FAFAF8] hover:border-white/55'
-                                    }`}
+                                    className="group relative flex-1 py-3 flex items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mm-copper-light)]"
                                 >
                                     <span
-                                        className={`font-mono-tech text-[10px] tracking-[0.14em] ${
-                                            isActive
-                                                ? 'text-[var(--mm-copper-light)] font-semibold'
-                                                : 'text-[#C9CBC7]'
+                                        aria-hidden="true"
+                                        className={`relative block w-full overflow-hidden rounded-full bg-white/20 group-hover:bg-white/35 transition-all ${
+                                            isActive ? 'h-[3px]' : 'h-[2px]'
                                         }`}
                                     >
-                                        {slide.index}
+                                        {isActive && (
+                                            <span
+                                                key={progressKey}
+                                                className={`absolute inset-0 bg-[var(--mm-copper-light)] origin-left ${
+                                                    isAutoplayActive ? 'mm-carousel-progress-fill' : ''
+                                                }`}
+                                                style={
+                                                    isAutoplayActive
+                                                        ? ({
+                                                              '--carousel-duration': `${AUTOPLAY_INTERVAL_MS}ms`,
+                                                          } as React.CSSProperties)
+                                                        : undefined
+                                                }
+                                            />
+                                        )}
                                     </span>
-                                    <span className="font-mono-tech text-[10.5px] uppercase tracking-[0.1em] whitespace-nowrap">
-                                        {slide.short_label}
-                                    </span>
-
-                                    {/* Non-color-only active affordance: bottom progress/accent rail */}
-                                    {isActive && (
-                                        <span
-                                            key={progressKey}
-                                            aria-hidden="true"
-                                            className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--mm-copper-light)] origin-left ${
-                                                isAutoplayActive ? 'mm-carousel-progress-fill' : ''
-                                            }`}
-                                            style={
-                                                isAutoplayActive
-                                                    ? ({
-                                                          '--carousel-duration': `${AUTOPLAY_INTERVAL_MS}ms`,
-                                                      } as React.CSSProperties)
-                                                    : undefined
-                                            }
-                                        />
-                                    )}
                                 </button>
                             );
                         })}
                     </nav>
 
-                    {/* Mobile Prev/Next + Autoplay Pause/Play + Slide Counter */}
-                    <div className="flex items-center justify-between lg:justify-end gap-3 shrink-0">
+                    {/* Mobile Prev/Next + Minimal Slide Counter */}
+                    <div className="flex items-center gap-3 shrink-0">
                         <div className="flex items-center gap-1.5 md:hidden">
                             <button
                                 type="button"
                                 aria-label="Previous slide"
                                 onClick={() => stepBy(-1, true)}
-                                className="w-10 h-10 rounded-[2px] bg-[#252727] border border-white/18 text-[#FAFAF8] inline-flex items-center justify-center cursor-pointer"
+                                className="w-9 h-9 rounded-[2px] bg-[#252727] border border-white/18 text-[#FAFAF8] inline-flex items-center justify-center cursor-pointer"
                             >
                                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                             </button>
@@ -718,78 +651,19 @@ export const HeroCarouselSection: React.FC<HeroCarouselSectionProps> = ({
                                 type="button"
                                 aria-label="Next slide"
                                 onClick={() => stepBy(1, true)}
-                                className="w-10 h-10 rounded-[2px] bg-[#252727] border border-white/18 text-[#FAFAF8] inline-flex items-center justify-center cursor-pointer"
+                                className="w-9 h-9 rounded-[2px] bg-[#252727] border border-white/18 text-[#FAFAF8] inline-flex items-center justify-center cursor-pointer"
                             >
                                 <ChevronRight className="w-4 h-4" aria-hidden="true" />
                             </button>
                         </div>
 
-                        <div className="flex items-center gap-3">
-                            <span
-                                aria-hidden="true"
-                                className="font-mono-tech text-[11px] tracking-[0.16em] text-[#A8AAA7]"
-                            >
-                                <strong className="text-[#FAFAF8]">0{activeIdx + 1}</strong> / 0
-                                {slideCount}
-                            </span>
-
-                            {!reducedMotion && (
-                                <button
-                                    type="button"
-                                    data-testid="hero-carousel-autoplay-toggle"
-                                    onClick={() => setUserPaused((p) => !p)}
-                                    aria-pressed={userPaused}
-                                    aria-label={
-                                        userPaused
-                                            ? 'Play automatic slide rotation'
-                                            : 'Pause automatic slide rotation'
-                                    }
-                                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] rounded-[2px] border border-white/18 bg-[#252727]/80 hover:border-[var(--mm-copper-light)] text-[#FAFAF8] font-mono-tech text-[10px] uppercase tracking-[0.12em] cursor-pointer transition-colors"
-                                >
-                                    {userPaused ? (
-                                        <Play className="w-3 h-3 text-[var(--mm-copper-light)]" aria-hidden="true" />
-                                    ) : (
-                                        <Pause className="w-3 h-3 text-[var(--mm-copper-light)]" aria-hidden="true" />
-                                    )}
-                                    <span>{userPaused ? 'Play' : 'Pause'}</span>
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Verified Engineering & Mumbai Factory Credentials Strip */}
-                <div className="border-t border-[rgba(243,240,233,0.09)] bg-[#191B1B]">
-                    <div className="mm-container py-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono-tech text-[10px] sm:text-[10.5px] uppercase tracking-[0.13em]">
-                        <dl className="flex flex-wrap items-center gap-x-5 gap-y-1.5 m-0">
-                            <div className="flex items-center gap-1.5">
-                                <dt className="text-[var(--mm-copper-light)]">Depth</dt>
-                                <dd className="text-[#FAFAF8]">152 mm (6 in)</dd>
-                            </div>
-                            <span className="hidden sm:inline text-white/20" aria-hidden="true">/</span>
-                            <div className="flex items-center gap-1.5">
-                                <dt className="text-[var(--mm-copper-light)]">Steel</dt>
-                                <dd className="text-[#FAFAF8]">0.8 mm CRCA</dd>
-                            </div>
-                            <span className="hidden md:inline text-white/20" aria-hidden="true">/</span>
-                            <div className="hidden md:flex items-center gap-1.5">
-                                <dt className="text-[var(--mm-copper-light)]">Finish</dt>
-                                <dd className="text-[#FAFAF8]">200 °C Powder Coat</dd>
-                            </div>
-                            <span className="hidden lg:inline text-white/20" aria-hidden="true">/</span>
-                            <div className="hidden lg:flex items-center gap-1.5">
-                                <dt className="text-[var(--mm-copper-light)]">Dispatch</dt>
-                                <dd className="text-[#FAFAF8]">48h Mumbai Factory</dd>
-                            </div>
-                        </dl>
-
-                        <div className="flex items-center gap-1.5 text-[#D4D3CE]">
-                            <ShieldCheck className="w-3.5 h-3.5 text-[var(--mm-copper-light)] shrink-0" aria-hidden="true" />
-                            <span>
-                                {factory.rating?.score ?? '5.0'} ★ · {factory.rating?.count ?? '420+'}{' '}
-                                Verified Homes
-                            </span>
-                        </div>
+                        <span
+                            aria-hidden="true"
+                            className="font-mono-tech text-[11px] tracking-[0.16em] text-[#A8AAA7]"
+                        >
+                            <strong className="text-[#FAFAF8]">0{activeIdx + 1}</strong> / 0
+                            {slideCount}
+                        </span>
                     </div>
                 </div>
             </div>
