@@ -1,6 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
     ArrowRight,
     Check,
@@ -30,7 +29,7 @@ import { getProductGallery, getProductMeta, getStudioPlateForSelection } from '@
 import { formatInr } from '@/lib/sequenceEngine';
 import { useQuoteBag } from '@/context/QuoteBagContext';
 import { useMotionContext } from '@/components/LenisProvider';
-import { RevealSection, SECTION_EASE } from '@/components/RevealSection';
+import { RevealSection } from '@/components/RevealSection';
 import { FaqSection } from '@/components/FaqSection';
 import { QuoteFormSection } from '@/components/QuoteFormSection';
 
@@ -87,6 +86,13 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
     const [wallType, setWallType] = useState<WallType>('concrete_brick');
     const [quantity, setQuantity] = useState<number>(1);
     const [activeSlideIdx, setActiveSlideIdx] = useState<number>(0);
+    const [galleryStatus, setGalleryStatus] = useState<string>('');
+
+    const trackRef = useRef<HTMLDivElement | null>(null);
+    const settledIdxRef = useRef<number>(0);
+    const hasInteractedRef = useRef<boolean>(false);
+    const rafRef = useRef<number | null>(null);
+    const settleTimerRef = useRef<number | null>(null);
 
     const selectedFinish = useMemo(
         () => finishes.find((f) => f.id === selectedFinishId) ?? defaultFinish,
@@ -112,10 +118,86 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
         buyerType: 'homeowner',
     });
 
+    const scrollGalleryTo = useCallback(
+        (idx: number, smooth = true) => {
+            const track = trackRef.current;
+            if (!track) return;
+            const safeIdx = ((idx % gallery.length) + gallery.length) % gallery.length;
+            const child = track.children[safeIdx] as HTMLElement | undefined;
+            if (!child) return;
+            hasInteractedRef.current = true;
+            setActiveSlideIdx(safeIdx);
+            const targetLeft = child.offsetLeft - (track.clientWidth - child.offsetWidth) / 2;
+            track.scrollTo({
+                left: targetLeft,
+                behavior: !smooth || reducedMotion ? 'auto' : 'smooth',
+            });
+        },
+        [gallery.length, reducedMotion]
+    );
+
+    useEffect(() => {
+        const track = trackRef.current;
+        if (!track) return;
+
+        const computeNearest = () => {
+            const center = track.scrollLeft + track.clientWidth / 2;
+            let bestIdx = 0;
+            let bestDist = Infinity;
+            for (let i = 0; i < track.children.length; i++) {
+                const el = track.children[i] as HTMLElement;
+                const dist = Math.abs(el.offsetLeft + el.offsetWidth / 2 - center);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestIdx = i;
+                }
+            }
+            return bestIdx;
+        };
+
+        const onSettled = () => {
+            const idx = computeNearest();
+            setActiveSlideIdx(idx);
+            if (idx !== settledIdxRef.current) {
+                settledIdxRef.current = idx;
+                if (hasInteractedRef.current) {
+                    const label = gallery[idx]?.label ?? `Photo ${idx + 1}`;
+                    setGalleryStatus(`Image ${idx + 1} of ${gallery.length}: ${label}`);
+                }
+            }
+        };
+
+        const supportsScrollEnd = 'onscrollend' in window;
+
+        const onScroll = () => {
+            if (rafRef.current === null) {
+                rafRef.current = window.requestAnimationFrame(() => {
+                    rafRef.current = null;
+                    const idx = computeNearest();
+                    setActiveSlideIdx((prev) => (prev === idx ? prev : idx));
+                });
+            }
+            if (!supportsScrollEnd) {
+                if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
+                settleTimerRef.current = window.setTimeout(onSettled, 140);
+            }
+        };
+
+        track.addEventListener('scroll', onScroll, { passive: true });
+        if (supportsScrollEnd) track.addEventListener('scrollend', onSettled);
+
+        return () => {
+            track.removeEventListener('scroll', onScroll);
+            if (supportsScrollEnd) track.removeEventListener('scrollend', onSettled);
+            if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+            if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
+        };
+    }, [gallery]);
+
     const syncFinish = (finishId: number) => {
         setSelectedFinishId(finishId);
         setQuoteConfig((prev) => ({ ...prev, finishId }));
-        setActiveSlideIdx(0);
+        scrollGalleryTo(0, false);
     };
 
     const syncWallType = (nextWall: WallType) => {
@@ -245,73 +327,102 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-                        {/* Left 7 Columns: Large Seamless Editorial Product Gallery */}
-                        <div className="lg:col-span-7 space-y-4">
-                            <div
-                                className={`relative border border-[var(--border-subtle)] rounded-[2px] overflow-hidden aspect-[4/3] sm:aspect-[16/11] flex items-center justify-center ${
-                                    activeSlide.isStudioPlate ? 'bg-[#ECE9E4]' : 'bg-[#191B1B]'
-                                }`}
-                            >
-                                <AnimatePresence mode="wait">
-                                    <motion.img
-                                        key={`${activeSlide.id}-${activeSlide.src}`}
-                                        src={activeSlide.src}
-                                        alt={activeSlide.caption}
-                                        width={1200}
-                                        height={900}
-                                        fetchPriority={activeSlideIdx === 0 ? 'high' : undefined}
-                                        initial={reducedMotion ? false : { opacity: 0.35 }}
-                                        animate={{ opacity: 1 }}
-                                        exit={reducedMotion ? undefined : { opacity: 0.35 }}
-                                        transition={{ duration: 0.28, ease: SECTION_EASE }}
-                                        className={`w-full h-full object-center ${
-                                            activeSlide.isStudioPlate
-                                                ? 'object-contain'
-                                                : 'object-cover'
-                                        }`}
-                                    />
-                                </AnimatePresence>
+                        {/* Left 7 Columns: Accessible Scroll-Snap Touch-Swipeable Product Gallery */}
+                        <div
+                            role="region"
+                            aria-roledescription="carousel"
+                            aria-label={`${product.name} photographs`}
+                            className="lg:col-span-7 space-y-4"
+                        >
+                            <div className="relative border border-[var(--border-subtle)] rounded-[2px] overflow-hidden bg-[#ECE9E4]">
+                                {/* Prev / Next Controls before Track in DOM order */}
+                                <div className="pointer-events-none absolute inset-x-3 bottom-3 sm:inset-x-4 sm:bottom-4 z-20 flex items-center justify-between">
+                                    <span className="chip !px-2.5 !py-1 sm:!px-3 sm:!py-1.5 !text-[9.5px] sm:!text-[10px] bg-[#191B1B]/86 text-[#FAFAF8] backdrop-blur-xs">
+                                        0{activeSlideIdx + 1} / 0{gallery.length} · {activeSlide.label}
+                                    </span>
 
-                                <span className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 chip !px-2.5 !py-1 sm:!px-3 sm:!py-1.5 !text-[9px] sm:!text-[10px] bg-[#191B1B]/86 text-[#FAFAF8] backdrop-blur-xs">
-                                    0{activeSlideIdx + 1} / 0{gallery.length} · {activeSlide.label}
-                                </span>
+                                    <div className="pointer-events-auto flex items-center gap-1.5">
+                                        <button
+                                            type="button"
+                                            onClick={() => scrollGalleryTo(activeSlideIdx - 1)}
+                                            aria-label="Previous product photograph"
+                                            className="w-10 h-10 rounded-[2px] bg-[#FAFAF8]/94 border border-[var(--border-subtle)] inline-flex items-center justify-center text-[#191B1B] hover:border-[#191B1B] cursor-pointer transition-colors"
+                                        >
+                                            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => scrollGalleryTo(activeSlideIdx + 1)}
+                                            aria-label="Next product photograph"
+                                            className="w-10 h-10 rounded-[2px] bg-[#FAFAF8]/94 border border-[var(--border-subtle)] inline-flex items-center justify-center text-[#191B1B] hover:border-[#191B1B] cursor-pointer transition-colors"
+                                        >
+                                            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                                        </button>
+                                    </div>
+                                </div>
 
-                                <div className="absolute bottom-4 right-4 flex items-center gap-1.5">
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setActiveSlideIdx((prev) =>
-                                                prev === 0 ? gallery.length - 1 : prev - 1
-                                            )
+                                <div
+                                    ref={trackRef}
+                                    tabIndex={0}
+                                    role="group"
+                                    aria-label="Product gallery slides"
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'ArrowRight') {
+                                            e.preventDefault();
+                                            scrollGalleryTo(activeSlideIdx + 1);
+                                        } else if (e.key === 'ArrowLeft') {
+                                            e.preventDefault();
+                                            scrollGalleryTo(activeSlideIdx - 1);
                                         }
-                                        aria-label="Previous product photograph"
-                                        className="w-10 h-10 rounded-[2px] bg-[#FAFAF8]/92 border border-[var(--border-subtle)] inline-flex items-center justify-center text-[#191B1B] hover:border-[#191B1B] cursor-pointer transition-colors"
-                                    >
-                                        <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setActiveSlideIdx((prev) =>
-                                                prev === gallery.length - 1 ? 0 : prev + 1
-                                            )
-                                        }
-                                        aria-label="Next product photograph"
-                                        className="w-10 h-10 rounded-[2px] bg-[#FAFAF8]/92 border border-[var(--border-subtle)] inline-flex items-center justify-center text-[#191B1B] hover:border-[#191B1B] cursor-pointer transition-colors"
-                                    >
-                                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                                    </button>
+                                    }}
+                                    className="mm-pdp-carousel-track"
+                                >
+                                    {gallery.map((slide, idx) => (
+                                        <div
+                                            key={`${slide.id}-${slide.src}`}
+                                            role="group"
+                                            aria-roledescription="slide"
+                                            aria-label={`${idx + 1} of ${gallery.length}: ${slide.label}`}
+                                            className={`aspect-[4/3] sm:aspect-[16/11] flex items-center justify-center ${
+                                                slide.isStudioPlate ? 'bg-[#ECE9E4]' : 'bg-[#191B1B]'
+                                            }`}
+                                        >
+                                            <img
+                                                src={slide.src}
+                                                alt={slide.caption}
+                                                width={1200}
+                                                height={900}
+                                                fetchPriority={idx === 0 ? 'high' : 'low'}
+                                                loading={idx === 0 ? 'eager' : 'lazy'}
+                                                decoding={idx === 0 ? 'sync' : 'async'}
+                                                draggable={false}
+                                                className={`w-full h-full object-center select-none ${
+                                                    slide.isStudioPlate
+                                                        ? 'object-contain'
+                                                        : 'object-cover'
+                                                }`}
+                                            />
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
 
-                            <p className="text-xs text-[#4D5150] font-mono-tech">
-                                {activeSlide.caption}
+                            <p className="visually-hidden" role="status" aria-live="polite">
+                                {galleryStatus}
                             </p>
 
-                            {/* Gallery Thumbnail Rail */}
-                            <div
-                                role="group"
-                                aria-label="Product gallery thumbnails"
+                            <div className="flex items-center justify-between gap-4">
+                                <p className="text-xs text-[#4D5150] font-mono-tech">
+                                    {activeSlide.caption}
+                                </p>
+                                <span className="hidden sm:inline font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#6C706E] shrink-0">
+                                    Swipe or Click
+                                </span>
+                            </div>
+
+                            {/* Gallery Thumbnail Navigation Rail */}
+                            <nav
+                                aria-label="Choose a product photograph"
                                 className="grid grid-cols-3 sm:grid-cols-6 gap-2.5"
                             >
                                 {gallery.map((slide, idx) => {
@@ -320,11 +431,12 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                                         <button
                                             key={slide.id}
                                             type="button"
-                                            onClick={() => setActiveSlideIdx(idx)}
-                                            aria-pressed={active}
+                                            onClick={() => scrollGalleryTo(idx)}
+                                            aria-current={active ? 'true' : undefined}
+                                            aria-label={`Show ${slide.label} photograph`}
                                             className={`group text-left rounded-[2px] border overflow-hidden bg-[#FAFAF8] cursor-pointer transition-all ${
                                                 active
-                                                    ? 'border-[#B9653D] ring-1 ring-[#B9653D]'
+                                                    ? 'border-[#B9653D] ring-2 ring-[#B9653D]/35'
                                                     : 'border-[var(--border-subtle)] hover:border-[#191B1B]'
                                             }`}
                                         >
@@ -337,7 +449,7 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                                             >
                                                 <img
                                                     src={slide.src}
-                                                    alt={slide.label}
+                                                    alt=""
                                                     width={240}
                                                     height={180}
                                                     loading="lazy"
@@ -348,13 +460,19 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                                                     }`}
                                                 />
                                             </div>
-                                            <span className="block px-1.5 py-1.5 font-mono-tech text-[9px] uppercase tracking-[0.08em] text-[#4D5150] truncate bg-[#FAFAF8]">
+                                            <span
+                                                className={`block px-1.5 py-1.5 font-mono-tech text-[9px] uppercase tracking-[0.08em] truncate ${
+                                                    active
+                                                        ? 'bg-[#191B1B] text-[#FAFAF8]'
+                                                        : 'bg-[#FAFAF8] text-[#4D5150]'
+                                                }`}
+                                            >
                                                 {slide.label}
                                             </span>
                                         </button>
                                     );
                                 })}
-                            </div>
+                            </nav>
                         </div>
 
                         {/* Right 5 Columns: Sticky Architectural Configuration & Purchase Rail */}
@@ -366,13 +484,13 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                                 <h1 className="font-display text-4xl xl:text-[2.9rem] font-medium leading-[1.02] text-[#191B1B]">
                                     {product.name}
                                 </h1>
-                                <p className="text-sm text-[#4D5150] leading-relaxed">
-                                    {meta.editorialIntro}
+                                <p className="text-sm text-[#2B2E2D] leading-snug">
+                                    {meta.idealFor}.
                                 </p>
                             </div>
 
-                            <p className="lg:hidden text-sm text-[#4D5150] leading-relaxed pb-4 border-b border-[var(--border-subtle)]">
-                                {meta.editorialIntro}
+                            <p className="lg:hidden text-sm text-[#2B2E2D] leading-snug pb-4 border-b border-[var(--border-subtle)]">
+                                {meta.idealFor}.
                             </p>
 
                             {/* Pricing Ledger */}
@@ -395,9 +513,11 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                                     <div className="line-through text-[#6C706E]">
                                         MRP {formatInr(mrpPrice)}
                                     </div>
-                                    <div className="text-[#964D2B] font-medium mt-0.5">
-                                        Save {formatInr(savings)}
-                                    </div>
+                                    {savings > 0 && (
+                                        <span className="inline-block mt-1 px-2 py-0.5 rounded-[2px] bg-[#B9653D]/12 text-[#964D2B] font-medium">
+                                            Save {formatInr(savings)}
+                                        </span>
+                                    )}
                                 </div>
                             </div>
 
@@ -484,10 +604,10 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                                         return (
                                             <label
                                                 key={opt.value}
-                                                className={`flex items-start gap-2.5 p-2.5 rounded-[2px] border cursor-pointer transition-colors ${
+                                                className={`mm-choice-card flex items-start gap-2.5 p-2.5 rounded-[2px] border-[1.5px] cursor-pointer transition-colors ${
                                                     active
                                                         ? 'border-[#191B1B] bg-white'
-                                                        : 'border-[var(--border-subtle)] bg-[#F3F0E9]/55 hover:border-[#191B1B]/45'
+                                                        : 'border-[#141616]/25 bg-white hover:border-[#191B1B]'
                                                 }`}
                                             >
                                                 <input
@@ -592,13 +712,13 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                 </div>
             </section>
 
-            {/* Engineering Highlights, Specifications, Installation & Shipping */}
+            {/* Engineering Highlights, Corridor Clearance, Specifications & Shipping */}
             <RevealSection
                 navTheme="white"
                 className="bg-[#FAFAF8] mm-section border-t border-[var(--border-subtle)]"
             >
                 <div className="mm-container grid grid-cols-1 lg:grid-cols-12 gap-12">
-                    <div className="lg:col-span-5 space-y-8">
+                    <div className="lg:col-span-5 space-y-7">
                         <div className="space-y-4">
                             <span className="editorial-kicker">Construction Details</span>
                             <h2 className="type-section text-[#191B1B]">
@@ -617,6 +737,37 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                                     </li>
                                 ))}
                             </ul>
+                        </div>
+
+                        {/* Visual Corridor Clearance Proof Card */}
+                        <div className="p-5 sm:p-6 bg-[#F3F0E9] border border-[var(--border-subtle)] rounded-[2px] space-y-4">
+                            <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#964D2B]">
+                                950 mm Apartment Corridor Clearance
+                            </div>
+                            <div className="space-y-2.5">
+                                <div>
+                                    <div className="flex justify-between font-mono-tech text-[10.5px] mb-1">
+                                        <span className="text-[#191B1B] font-medium">
+                                            Metal Magic ({product.depth_mm} mm)
+                                        </span>
+                                        <span className="text-[#964D2B] font-medium">
+                                            798 mm Walk Clear (84%)
+                                        </span>
+                                    </div>
+                                    <div className="h-2.5 w-full bg-white border border-[var(--border-subtle)] rounded-full overflow-hidden">
+                                        <div className="h-full bg-[#B9653D] w-[16%]" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="flex justify-between font-mono-tech text-[10.5px] mb-1 text-[#6C706E]">
+                                        <span>Standard Wood Cabinet (360 mm)</span>
+                                        <span>590 mm Left (62%)</span>
+                                    </div>
+                                    <div className="h-2.5 w-full bg-white border border-[var(--border-subtle)] rounded-full overflow-hidden">
+                                        <div className="h-full bg-[#6C706E]/55 w-[38%]" />
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div className="p-6 bg-[#191B1B] text-[#FAFAF8] rounded-[2px] space-y-4">
@@ -787,11 +938,14 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
                 </div>
             </RevealSection>
 
-            {/* Mobile Sticky Bottom Quick-Purchase Bar (< 1024px) */}
-            <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#191B1B]/95 backdrop-blur-md border-t border-[var(--border-dark-subtle)] px-4 py-3 flex items-center justify-between gap-3">
+            {/* Dedicated Mobile Sticky Bottom Quick-Purchase Bar (< 1024px) */}
+            <div
+                className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#191B1B]/95 backdrop-blur-md border-t border-[var(--border-dark-subtle)] px-4 pt-3 flex items-center justify-between gap-3"
+                style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
+            >
                 <div className="min-w-0">
                     <div className="font-mono-tech text-[9.5px] uppercase tracking-[0.14em] text-[var(--mm-copper-light)] truncate">
-                        {product.name}
+                        {product.name} · {selectedFinish?.name.split(' ')[0]}
                     </div>
                     <div className="font-mono-tech text-base font-semibold text-[#FAFAF8]">
                         {formatInr(unitPrice * quantity)}
@@ -820,7 +974,7 @@ const ProductShowInner: React.FC<ProductShowProps> = ({
 
 export default function ProductShow(props: ProductShowProps) {
     return (
-        <SiteLayout assets={props.assets} factory={props.factory}>
+        <SiteLayout assets={props.assets} factory={props.factory} hideMobileDock>
             <ProductShowInner {...props} />
         </SiteLayout>
     );

@@ -23,53 +23,53 @@ const CONFIDENCE_PILLARS = [
     {
         icon: Factory,
         index: '01',
-        kicker: 'Direct Sakinaka Fabrication',
-        title: 'Built on Our Own Mumbai Floor',
-        body: 'Stamped, folded, zinc-phosphated, and oven-baked at our unit in Andheri East, Mumbai. Zero anonymous resellers—you speak directly with the team building your cabinet.',
+        kicker: 'Sakinaka Factory',
+        title: 'Direct Manufacturer',
+        body: 'Built in our Mumbai workshop—zero middlemen.',
     },
     {
         icon: ShieldCheck,
         index: '02',
-        kicker: 'Published Specifications',
-        title: '0.8 mm CRCA · 11.5 to 26.5 kg',
-        body: 'We publish exact sheet thickness, finished steel weight, 200 °C curing temperature, and lock counts transparently before you commit to an order.',
+        kicker: 'Verified Specs',
+        title: '0.8 mm CRCA Steel',
+        body: 'Exact steel gauge, weight, and 200 °C cure published upfront.',
     },
     {
         icon: Wrench,
         index: '03',
-        kicker: '20-Minute Flush Mounting',
-        title: 'Wall-Matched Anchor Kits Free',
-        body: 'Specify RCC concrete, red brick, or AAC/gypsum partition walls and we pack load-rated anchors plus a 1:1 paper drill template inside every box.',
+        kicker: '20-Min Mount',
+        title: 'Free Anchor Kits',
+        body: 'RCC brick or AAC toggle fasteners + drill template included.',
     },
     {
         icon: PackageCheck,
         index: '04',
-        kicker: 'Corner-Guarded Pan-India Shipping',
-        title: '48-Hour Mumbai Dispatch',
-        body: 'Cabinets arrive fully assembled inside triple-layer corrugated cartons with edge guards across Mumbai, Maharashtra, Bengaluru, Pune, Delhi NCR, and pan-India pin codes.',
+        kicker: 'Pan-India Shipping',
+        title: '48-Hour Dispatch',
+        body: 'Ships fully assembled in corner-guarded cartons.',
     },
 ];
 
 const INSTALLATION_STEPS = [
     {
         step: '01',
-        title: 'Confirm 500 mm Wall Width',
-        detail: 'Check wall width clear of electrical switches and choose 2, 3, 4, or 5 shelves for your household’s daily pairs.',
+        title: 'Measure 500 mm Wall',
+        detail: 'Pick 2, 3, 4, or 5 shelves for your daily pairs.',
     },
     {
         step: '02',
-        title: 'Select Finish & Wall Type',
-        detail: 'Choose your oven-baked finish and note whether your wall is solid brick/RCC or AAC/partition so we pack the exact fastener kit.',
+        title: 'Pick Finish & Wall',
+        detail: 'We pack RCC or AAC toggle anchors free.',
     },
     {
         step: '03',
-        title: '48-Hour Factory Dispatch',
-        detail: 'Our Sakinaka desk confirms freight upfront and dispatches your assembled cabinet inside a triple-layer corner-guarded carton.',
+        title: '48-Hour Dispatch',
+        detail: 'Ships assembled in corner-guarded packaging.',
     },
     {
         step: '04',
-        title: '20-Minute Concealed Mount',
-        detail: 'Tape the included 1:1 paper drill template above floor skirting, anchor four rear keyhole points (six on 5-shelf), and hang flush.',
+        title: '20-Minute Mount',
+        detail: 'Use the 1:1 paper template and hang flush.',
     },
 ];
 
@@ -124,43 +124,35 @@ export const TrustConfidenceSection: React.FC<TrustConfidenceSectionProps> = ({
                         direction="up"
                         className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-12 mb-12 border-b border-[var(--border-subtle)]"
                     >
-                        <div className="lg:col-span-7 space-y-4">
-                            <span className="editorial-kicker">08 · Trust &amp; Accountability</span>
+                        <div className="lg:col-span-7 space-y-3">
+                            <span className="editorial-kicker">08 · Trust &amp; Support</span>
                             <h2
                                 id="trust-confidence-heading"
-                                className="type-editorial text-[#191B1B]"
-                                style={{ maxWidth: '17ch' }}
+                                className="type-editorial text-[#141616]"
                             >
-                                Built in Mumbai.{' '}
-                                <span className="italic font-normal text-[#4D5150]">
-                                    Backed by Our Own Workshop Floor.
+                                Made in Mumbai.{' '}
+                                <span className="italic font-normal text-[#8F4524]">
+                                    Direct Factory Support.
                                 </span>
                             </h2>
                         </div>
 
-                        <div className="lg:col-span-5 space-y-4">
-                            <p className="text-sm sm:text-base text-[#4D5150] leading-relaxed">
-                                Real steel thickness, published finished weights, verified wall
-                                anchors, and direct factory support—never anonymous resellers or
-                                hidden freight surprises.
-                            </p>
-                            <div className="flex flex-wrap items-center gap-6">
-                                <a
-                                    href={whatsappHref}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="mm-link-underline text-[#191B1B] hover:text-[#964D2B]"
-                                >
-                                    <span>WhatsApp Factory Desk</span>
-                                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                                </a>
-                                <Link
-                                    href="/policies"
-                                    className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#6C706E] hover:text-[#191B1B] no-underline transition-colors"
-                                >
-                                    Shipping &amp; Returns
-                                </Link>
-                            </div>
+                        <div className="lg:col-span-5 flex flex-wrap items-center lg:justify-end gap-6">
+                            <a
+                                href={whatsappHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mm-link-underline text-[#141616] hover:text-[#8F4524]"
+                            >
+                                <span>WhatsApp Factory Desk</span>
+                                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                            </a>
+                            <Link
+                                href="/policies"
+                                className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#2B2E2D] hover:text-[#141616] no-underline transition-colors"
+                            >
+                                Shipping &amp; Returns
+                            </Link>
                         </div>
                     </MotionReveal>
 
@@ -190,7 +182,7 @@ export const TrustConfidenceSection: React.FC<TrustConfidenceSectionProps> = ({
                                         <h3 className="font-display text-2xl font-medium text-[#191B1B] leading-snug">
                                             {pillar.title}
                                         </h3>
-                                        <p className="text-sm text-[#4D5150] leading-relaxed">
+                                        <p className="text-sm text-[#2B2E2D] leading-snug">
                                             {pillar.body}
                                         </p>
                                     </div>
@@ -230,7 +222,7 @@ export const TrustConfidenceSection: React.FC<TrustConfidenceSectionProps> = ({
                                 <h4 className="font-display text-2xl font-medium text-[#191B1B] leading-snug">
                                     {item.title}
                                 </h4>
-                                <p className="text-sm text-[#4D5150] leading-relaxed">
+                                <p className="text-sm text-[#2B2E2D] leading-snug">
                                     {item.detail}
                                 </p>
                             </li>
@@ -251,10 +243,9 @@ export const TrustConfidenceSection: React.FC<TrustConfidenceSectionProps> = ({
                             <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#191B1B] leading-snug">
                                 Direct Factory Trade &amp; Society Group Orders
                             </h3>
-                            <p className="text-sm text-[#4D5150] leading-relaxed max-w-[60ch]">
-                                Automatic 6% slab on 5+ units (or 3+ units for interior studios) and
-                                12% on 10+ units, with custom RAL powder-coat runs dispatched direct
-                                from {factory.district}, {factory.city}.
+                            <p className="text-sm text-[#2B2E2D] leading-snug max-w-[54ch]">
+                                6% off on 5+ units (3+ for interior studios) and 12% off on 10+
+                                units, direct from {factory.district}, {factory.city}.
                             </p>
                         </div>
                     </div>
@@ -279,9 +270,8 @@ export const TrustConfidenceSection: React.FC<TrustConfidenceSectionProps> = ({
                         <h3 className="type-section text-[#191B1B]" style={{ maxWidth: '14ch' }}>
                             Straight Answers Before You Mount.
                         </h3>
-                        <p className="text-sm sm:text-base text-[#4D5150] leading-relaxed max-w-[40ch]">
-                            Clear engineering answers on Mumbai monsoon resistance, men’s UK 11 shoe
-                            sizing inside six inches, rented walls, and pan-India delivery.
+                        <p className="text-sm sm:text-base text-[#2B2E2D] leading-snug max-w-[36ch]">
+                            Quick facts on monsoon durability, UK 11 sizing, and wall mounting.
                         </p>
                         <div className="pt-2">
                             <button

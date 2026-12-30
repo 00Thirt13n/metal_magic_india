@@ -31,7 +31,7 @@ const PRODUCT_ANNOTATIONS: DesignAnnotation[] = [
         shortLabel: 'Pivot Hardware',
         label: 'SYNCHRONIZED PIVOT HARDWARE',
         spec: 'Steel Bolts, Washers & Linkage Bar',
-        detail: 'Each drawer pivots on heavy-duty steel bolts, wide load-bearing washers, and an internal vertical linkage bar—never thin plastic pegs that crack under adult footwear.',
+        detail: 'Heavy-duty steel bolts, wide washers, and a vertical linkage bar—never plastic pegs.',
         anchor: [396, 250],
         elbow: [458, 118],
         end: [148, 118],
@@ -48,7 +48,7 @@ const PRODUCT_ANNOTATIONS: DesignAnnotation[] = [
         shortLabel: 'Steel Shell',
         label: '0.8 MM CRCA STEEL CONSTRUCTION',
         spec: 'Cold-Rolled Folded Chassis',
-        detail: 'Stamped from uniform 0.8 mm cold-rolled close-annealed mild steel and folded along precision bends so the cabinet stays square and rigid across years of daily use.',
+        detail: 'Uniform 0.8 mm cold-rolled mild steel folded for daily rigidity.',
         anchor: [824, 295],
         elbow: [894, 210],
         end: [1174, 210],
@@ -65,7 +65,7 @@ const PRODUCT_ANNOTATIONS: DesignAnnotation[] = [
         shortLabel: 'Ventilation',
         label: 'LASER-CUT X VENTILATION',
         spec: 'Front & Side Cross-Airflow',
-        detail: 'Matched X louver channels cut cleanly along drawer faces and side frames keep natural room air circulating through damp monsoon footwear to prevent odor.',
+        detail: 'Matched front and side X louvers vent damp monsoon air continuously.',
         anchor: [590, 224],
         elbow: [652, 82],
         end: [985, 82],
@@ -82,7 +82,7 @@ const PRODUCT_ANNOTATIONS: DesignAnnotation[] = [
         shortLabel: 'Cam Lock',
         label: 'CENTRAL CHROME CAM LOCK',
         spec: 'Single Turn · Twin Keys',
-        detail: 'Flush-mounted into the upper folded flange, one turn deadbolts every linked shelf together (or two independent lock zones on the 5-shelf Family Tower).',
+        detail: 'One turn locks every linked shelf (dual independent zones on 5-shelf).',
         anchor: [208, 286],
         elbow: [145, 412],
         end: [24, 412],
@@ -99,7 +99,7 @@ const PRODUCT_ANNOTATIONS: DesignAnnotation[] = [
         shortLabel: 'Surface Finish',
         label: '200 °C OVEN-BAKED POWDER COAT',
         spec: '7-Tank Zinc-Phosphate Undercoat',
-        detail: 'Electrostatic epoxy-polyester coating baked at 200 °C delivers a calm fine-grain matte surface that wipes clean effortlessly and resists coastal corrosion.',
+        detail: '7-tank anti-rust wash + 200 °C matte powder coat built for coastal air.',
         anchor: [345, 515],
         elbow: [264, 598],
         end: [24, 598],
@@ -116,7 +116,7 @@ const PRODUCT_ANNOTATIONS: DesignAnnotation[] = [
         shortLabel: '152 mm Depth',
         label: '152 MM ARCHITECTURAL DEPTH',
         spec: 'Six Inches · Flush Wall Mount',
-        detail: 'Slim six-inch profile projects less than half as far as wooden cabinets, clearing entrance door handles and leaving floor skirting open for sweeping and mopping.',
+        detail: 'Six-inch wall profile clears door handles and leaves floors open for mopping.',
         anchor: [812, 650],
         elbow: [886, 560],
         end: [1174, 560],
@@ -133,7 +133,7 @@ const PRODUCT_ANNOTATIONS: DesignAnnotation[] = [
         shortLabel: 'Tilt Trays',
         label: 'ANGLED TILT COMPARTMENTS',
         spec: '42° Stroke · Fits Up to UK 11',
-        detail: 'Deep folded steel pockets angle shoes vertically so a 152 mm wall cabinet comfortably houses running sneakers, formal derbies, wedges, and everyday flats.',
+        detail: 'Deep angled steel pockets fit sneakers, formals, and flats up to UK 11.',
         anchor: [552, 668],
         elbow: [638, 796],
         end: [1040, 796],
@@ -171,38 +171,21 @@ export const ProductDesignStorySection: React.FC = () => {
             className="bg-[#252727] text-[#FAFAF8] mm-section border-t border-[var(--border-dark-subtle)]"
         >
             <div className="mm-container">
-                {/* Editorial Header */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-12 mb-12 border-b border-[var(--border-dark-subtle)]">
-                    <div className="lg:col-span-7 space-y-4">
-                        <span className="editorial-kicker-dark">04 · Product Design Story</span>
-                        <h2
-                            id="design-story-heading"
-                            className="type-editorial text-[#FAFAF8]"
-                            style={{ maxWidth: '15ch' }}
-                        >
+                {/* Minimal Header */}
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 mb-10 border-b border-[var(--border-dark-subtle)]">
+                    <div className="space-y-3">
+                        <span className="editorial-kicker-dark">04 · Product Design</span>
+                        <h2 id="design-story-heading" className="type-editorial text-[#FAFAF8]">
                             Every Detail{' '}
-                            <span className="italic font-normal text-[#F3F0E9]/85">
+                            <span className="italic font-normal text-[#E49A74]">
                                 Has a Purpose.
                             </span>
                         </h2>
                     </div>
 
-                    <div className="lg:col-span-5 space-y-4">
-                        <p className="text-sm sm:text-base text-[var(--text-on-dark-muted)] leading-relaxed max-w-[46ch]">
-                            Select any coordinate-locked callout on the exploded engineering study
-                            to inspect how seven deliberate industrial decisions come together
-                            inside a six-inch steel profile.
-                        </p>
-                        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[var(--mm-copper-light)]">
-                            <span>7 Verified Engineering Callouts</span>
-                            <span className="text-white/25" aria-hidden="true">
-                                ·
-                            </span>
-                            <span className="text-[var(--mm-metallic)]">
-                                1:1 Coordinate-Locked Drawing
-                            </span>
-                        </div>
-                    </div>
+                    <p className="text-sm sm:text-base text-[#F0EEE8] max-w-[38ch] leading-snug">
+                        Click any numbered point to inspect the steel engineering inside 152 mm.
+                    </p>
                 </div>
 
                 {/* Main 12-Column Technical Anatomy Stage (8 cols Exploded SVG + 4 cols Active Inspection) */}
@@ -474,7 +457,7 @@ export const ProductDesignStorySection: React.FC = () => {
                                         .replace('Crca', 'CRCA')
                                         .replace('Mm', 'mm')}
                                 </h3>
-                                <p className="text-sm text-[var(--text-on-dark-muted)] leading-relaxed">
+                                <p className="text-sm text-[#F0EEE8] leading-relaxed">
                                     {selected.detail}
                                 </p>
                             </div>

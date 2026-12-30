@@ -25,8 +25,8 @@ const MACRO_ANNOTATIONS: MacroCallout[] = [
         id: 'cylinder',
         number: '01',
         label: 'CHROME CAM LOCK CYLINDER',
-        spec: 'Flush Barrel · Shared Hallway Ready',
-        detail: 'Seated cleanly inside the folded upper steel rail. One turn engages the internal cam across all linked compartments (two independent lock zones on the 5-shelf tower).',
+        spec: 'Single Turn · Hallway Ready',
+        detail: 'Flush cylinder locks all linked trays together (two lock zones on 5-shelf).',
         anchor: [764, 185],
         elbow: [860, 122],
         end: [1345, 122],
@@ -40,7 +40,7 @@ const MACRO_ANNOTATIONS: MacroCallout[] = [
         number: '02',
         label: 'TWIN BRASS-NICKEL KEYS',
         spec: '2 Keys Per Lock · 4 On 5-Shelf',
-        detail: 'Durable brass-nickel keys supplied standard with every cabinet so family members keep everyday footwear organized and protected in shared building passages.',
+        detail: 'Twin keys supplied with every lock for shared apartment passages.',
         anchor: [702, 385],
         elbow: [588, 324],
         end: [95, 324],
@@ -53,8 +53,8 @@ const MACRO_ANNOTATIONS: MacroCallout[] = [
         id: 'louvers',
         number: '03',
         label: 'LASER-CUT X LOUVERS',
-        spec: 'Cross-Ventilated Even When Locked',
-        detail: 'Precision-cut front and side X ventilation channels let damp coastal air escape continuously—keeping footwear dry behind closed powder-coated steel.',
+        spec: 'Front & Side Airflow',
+        detail: 'Cross-ventilation channels keep monsoon footwear dry even when locked.',
         anchor: [1206, 616],
         elbow: [1124, 515],
         end: [810, 515],
@@ -68,62 +68,62 @@ const MACRO_ANNOTATIONS: MacroCallout[] = [
 const METALLURGY_STAGES = [
     {
         step: '01',
-        metric: '0.8 mm Gauge',
+        metric: '0.8 mm',
         title: 'CRCA Cold-Rolled Steel',
-        body: 'Uniform annealed mild steel sheet stamped and CNC-folded for long-term torsional stiffness under daily footwear loads.',
+        body: 'Rigid folded mild steel—never thin scrap sheet.',
     },
     {
         step: '02',
-        metric: '7-Tank Bath',
-        title: 'Zinc-Phosphate Anti-Rust Wash',
-        body: 'Every steel panel is degreased, derusted, and chemically passivated in our Sakinaka facility prior to coating.',
+        metric: '7-Tank',
+        title: 'Zinc-Phosphate Bath',
+        body: 'Anti-rust pre-treatment built for coastal humidity.',
     },
     {
         step: '03',
-        metric: '200 °C Oven',
-        title: 'Epoxy-Polyester Powder Cure',
-        body: 'Electrostatically applied fine-grain matte coat baked at 200 °C resists coastal humidity, peeling, and daily scuffs.',
+        metric: '200 °C',
+        title: 'Oven-Baked Powder Coat',
+        body: 'Hardened matte finish that resists scuffs and peeling.',
     },
     {
         step: '04',
-        metric: 'Single & Dual Lock',
-        title: 'Corridor-Ready Steel Hardware',
-        body: 'Galvanized steel linkage bars, reinforced pivot washers, and flush chrome cam locks built for Indian apartment lobbies.',
+        metric: 'Lockable',
+        title: 'Steel Linkage & Cam Lock',
+        body: 'Reinforced pivot bolts and flush chrome cylinder.',
     },
 ];
 
 const MATERIAL_COMPARISON = [
     {
-        title: 'Metal Magic CRCA Steel',
+        title: 'Metal Magic Steel',
         tag: 'Mumbai Factory Direct',
         highlight: true,
         points: [
-            { ok: true, text: '0.8 mm CRCA steel + 7-tank wash + 200 °C baked powder coat' },
-            { ok: true, text: '152 mm (6 in) wall-mounted depth leaves floor 100% clear' },
-            { ok: true, text: 'Front & side laser-cut X louvers vent damp monsoon air' },
-            { ok: true, text: 'Synchronized steel linkage & central chrome cam lock' },
+            { ok: true, text: '0.8 mm CRCA steel + 200 °C powder coat' },
+            { ok: true, text: '152 mm wall-mounted · clear floor' },
+            { ok: true, text: 'Front & side laser-cut X airflow' },
+            { ok: true, text: 'Steel linkage + central cam lock' },
         ],
     },
     {
-        title: 'Unbranded Thin-Sheet Boxes',
-        tag: 'Marketplace Resellers',
+        title: 'Thin-Sheet Boxes',
+        tag: 'Generic Resellers',
         highlight: false,
         points: [
-            { ok: null, text: '0.4 mm thin sheet sprayed with wet enamel that bubbles in humidity' },
-            { ok: null, text: '180–220 mm boxy frames with sharp exposed seams' },
-            { ok: null, text: 'Sparse punched pinholes trap everyday shoe odor' },
-            { ok: null, text: 'Plastic pivot pegs fatigue under loaded adult sneakers' },
+            { ok: null, text: '0.4 mm sheet + spray paint bubbles' },
+            { ok: null, text: 'Boxy 200 mm frames, sharp seams' },
+            { ok: null, text: 'Tiny pinholes trap shoe odor' },
+            { ok: null, text: 'Plastic pivot pegs fatigue fast' },
         ],
     },
     {
-        title: 'Conventional Particleboard',
-        tag: 'Bulky Timber Cabinets',
+        title: 'Wooden Cabinets',
+        tag: 'Particleboard / MDF',
         highlight: false,
         points: [
-            { ok: false, text: 'MDF & engineered wood swell and delaminate in one monsoon' },
-            { ok: false, text: '350–400 mm deep footprint narrows apartment corridors' },
-            { ok: false, text: 'Sealed timber interiors hold moisture and breed mildew' },
-            { ok: false, text: 'Floor-standing bases trap dust and block daily mopping' },
+            { ok: false, text: 'Swells and warps in one monsoon' },
+            { ok: false, text: '360 mm deep blocks narrow halls' },
+            { ok: false, text: 'Sealed boxes breed damp mildew' },
+            { ok: false, text: 'Floor base blocks daily mopping' },
         ],
     },
 ];
@@ -149,28 +149,19 @@ export const CraftsmanshipEditorialSection: React.FC = () => {
             className="bg-[#F3F0E9] text-[#191B1B] mm-section border-t border-[var(--border-subtle)]"
         >
             <div className="mm-container">
-                {/* Monumental Editorial Header */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12 lg:mb-16">
-                    <MotionReveal direction="up" className="lg:col-span-7 space-y-4">
-                        <span className="editorial-kicker">05 · Craftsmanship &amp; Durability</span>
-                        <h2
-                            id="craftsmanship-heading"
-                            className="type-statement text-[#191B1B]"
-                            style={{ maxWidth: '15ch' }}
-                        >
+                {/* Minimal Header */}
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 lg:mb-12">
+                    <div className="space-y-3">
+                        <span className="editorial-kicker">05 · Craftsmanship</span>
+                        <h2 id="craftsmanship-heading" className="type-statement text-[#141616]">
                             Built for Ten Monsoons,{' '}
-                            <span className="italic font-normal text-[#964D2B]">Not One.</span>
+                            <span className="italic font-normal text-[#8F4524]">Not One.</span>
                         </h2>
-                    </MotionReveal>
+                    </div>
 
-                    <MotionReveal direction="up" delay={0.08} className="lg:col-span-5 space-y-4">
-                        <p className="text-sm sm:text-base text-[#4D5150] leading-relaxed max-w-[46ch]">
-                            Engineered in coastal Mumbai for real Indian climate conditions. Every
-                            millimeter of cold-rolled steel, pre-treatment chemistry, and hardware
-                            joinery is chosen to outlast humid passages without warping, peeling, or
-                            rusting.
-                        </p>
-                    </MotionReveal>
+                    <p className="text-sm sm:text-base text-[#2B2E2D] max-w-[38ch] leading-snug">
+                        Fabricated in coastal Mumbai to outlast humidity without warping or rusting.
+                    </p>
                 </div>
 
                 {/* High-Contrast Dark & Light Magazine Spread */}
@@ -414,7 +405,7 @@ export const CraftsmanshipEditorialSection: React.FC = () => {
                                     <h4 className="font-sans-heading font-semibold text-sm sm:text-[0.95rem] text-[#191B1B]">
                                         {stage.title}
                                     </h4>
-                                    <p className="mt-1 text-xs sm:text-sm text-[#4D5150] leading-relaxed">
+                                    <p className="mt-1 text-sm text-[#2B2E2D] leading-snug">
                                         {stage.body}
                                     </p>
                                 </li>
@@ -465,8 +456,8 @@ export const CraftsmanshipEditorialSection: React.FC = () => {
                                         <span
                                             className={
                                                 col.highlight
-                                                    ? 'text-[#F3F0E9]/88'
-                                                    : 'text-[#4D5150]'
+                                                    ? 'text-[#FAFAF8]'
+                                                    : 'text-[#2B2E2D]'
                                             }
                                         >
                                             {pt.text}

@@ -12,7 +12,7 @@ interface SiteHeaderProps {
 
 const PRIMARY_NAV = [
     { href: '/collection', label: 'Collection' },
-    { href: '/#configurator', label: '3D Studio', homeHash: '#configurator' },
+    { href: '/#design-story', label: 'Design & Build', homeHash: '#design-story' },
     { href: '/about', label: 'Craftsmanship' },
     { href: '/policies', label: 'Shipping & Care' },
     { href: '/contact', label: 'Contact' },
@@ -34,13 +34,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
     const { totalUnits, openBag } = useQuoteBag();
 
     const [scrolledDown, setScrolledDown] = useState(false);
-    const [detectedTheme, setDetectedTheme] = useState<NavSectionTheme>(() => {
-        if (!transparentOverHero) return 'ivory';
-        if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1024px)').matches) {
-            return 'ivory';
-        }
-        return 'hero-dark';
-    });
+    const [detectedTheme, setDetectedTheme] = useState<NavSectionTheme>(() =>
+        transparentOverHero ? 'hero-dark' : 'ivory'
+    );
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const mobileDialogRef = useRef<HTMLDialogElement | null>(null);
     const pressedOutsideRef = useRef(false);

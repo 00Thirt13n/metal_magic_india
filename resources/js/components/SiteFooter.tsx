@@ -18,7 +18,7 @@ const COLLECTION_LINKS = [
 
 const BRAND_LINKS = [
     { href: '/about', label: 'Craftsmanship & Workshop' },
-    { href: '/#configurator', label: 'Interactive 3D Studio' },
+    { href: '/#design-story', label: 'Engineering & Anatomy' },
     { href: '/policies', label: 'Shipping & Wall Mounting' },
     { href: '/policies#returns', label: 'Returns & Steel Care' },
     { href: '/contact', label: 'Factory Desk & Trade' },
@@ -83,10 +83,9 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ emblemSrc, factory }) =>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 py-14 border-b border-[var(--border-dark-subtle)]">
                     {/* Brand & Factory Details */}
                     <div className="lg:col-span-5 space-y-5">
-                        <p className="text-sm text-[var(--text-on-dark-muted)] leading-relaxed max-w-[44ch]">
-                            Slim 152 mm wall-mounted CRCA steel shoe storage stamped, zinc-phosphated,
-                            and oven-baked at 200 °C in Sakinaka, Mumbai. Designed for modern Indian
-                            apartments, narrow passages, and ten coastal monsoons.
+                        <p className="text-sm text-[#E6E5E0] leading-relaxed max-w-[40ch]">
+                            152 mm wall-mounted CRCA steel shoe storage, oven-baked at 200 °C in
+                            Sakinaka, Mumbai.
                         </p>
 
                         <address className="not-italic space-y-2.5 text-xs text-[var(--text-on-dark-muted)] pt-1">

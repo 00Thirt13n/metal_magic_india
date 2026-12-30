@@ -26,7 +26,8 @@ class HomeController extends Controller
             'faqs' => Faq::where('is_active', true)
                 ->orderBy('sort_order')
                 ->get(),
-            'sequenceManifest' => config('metalmagic.assets.sequence'),
+            'heroSlides' => config('metalmagic.assets.hero_slides'),
+            'features' => config('metalmagic.features'),
             'assets' => [
                 'brands' => config('metalmagic.assets.brands'),
                 'showcase' => config('metalmagic.assets.showcase'),

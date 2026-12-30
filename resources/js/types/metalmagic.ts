@@ -124,6 +124,28 @@ export interface FactoryInfo {
     };
 }
 
+export interface HeroSlide {
+    id: string;
+    index: string;
+    kicker: string;
+    headline: string;
+    headline_emphasis: string;
+    subline: string;
+    model_slug: string;
+    finish_slug: string;
+    badge: string;
+    short_label: string;
+    alt: string;
+    object_position: string;
+    base_path: string;
+    widths: number[];
+}
+
+export interface FeatureFlags {
+    studio_3d: boolean;
+    boot_splash: boolean;
+}
+
 export interface AssetsManifest {
     brands: {
         logo_512?: string;
@@ -138,6 +160,7 @@ export interface AssetsManifest {
         corridor_4shelf?: string;
         corridor_5shelf: string;
         gallery_walnut?: string;
+        foyer_open_3shelf?: string;
         studio_open_3shelf: string;
     };
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, Box } from 'lucide-react';
+import { ArrowRight, SlidersHorizontal } from 'lucide-react';
 import { MotionReveal, RevealSection } from '@/components/RevealSection';
 import { useMotionContext } from '@/components/LenisProvider';
 
@@ -47,8 +47,7 @@ export const RealHomesSection: React.FC<RealHomesSectionProps> = ({
             finishSlug: 'dual-tone-white-charcoal',
             modelBadge: '3-Shelf Foyer · 9 Pairs',
             dims: '1030 H × 500 W × 152 D mm',
-            description:
-                'Stands at natural console height beside teak entrance doors while leaving floor skirting completely open for daily sweeping.',
+            description: 'Console height beside teak doors, floor left open.',
             image: foyerImage,
             alt: 'Sunlit modern apartment foyer with teak main door, woven bench, and wall-mounted Metal Magic 3-shelf steel shoe rack',
             desktopSpan: 'lg:col-span-7',
@@ -63,8 +62,7 @@ export const RealHomesSection: React.FC<RealHomesSectionProps> = ({
             finishSlug: 'dual-tone-white-charcoal',
             modelBadge: '4-Shelf Urban · 12 Pairs',
             dims: '1360 H × 500 W × 152 D mm',
-            description:
-                'Houses twelve daily pairs along an unused stretch of plaster corridor while keeping every inch of walking clearance uninterrupted.',
+            description: '12 daily pairs along narrow plaster hallways.',
             image: corridor4Image,
             alt: 'Minimalist limewash plaster corridor featuring a flush wall-mounted Metal Magic 4-shelf dual-tone steel shoe cabinet above white skirting',
             desktopSpan: 'lg:col-span-5',
@@ -79,8 +77,7 @@ export const RealHomesSection: React.FC<RealHomesSectionProps> = ({
             finishSlug: 'walnut-coffee-brown',
             modelBadge: '3-Shelf · Walnut Coffee Brown',
             dims: '1030 H × 500 W × 152 D mm',
-            description:
-                'Oven-baked Walnut Brown powder coat harmonizes effortlessly with natural oak slats, brushed brass lighting, and dark mineral walls.',
+            description: 'Oven-baked Walnut pairs naturally with oak and brass.',
             image: galleryWalnutImage,
             alt: 'Dark architectural vestibule with basalt plaster wall, oak slats, bronze sconce, and a wall-mounted Metal Magic 3-shelf Walnut Brown steel cabinet',
             desktopSpan: 'lg:col-span-5',
@@ -95,8 +92,7 @@ export const RealHomesSection: React.FC<RealHomesSectionProps> = ({
             finishSlug: 'dual-tone-white-charcoal',
             modelBadge: '5-Shelf Family Tower · 15 Pairs',
             dims: '1690 H × 500 W × 152 D mm',
-            description:
-                'Designed for larger family homes and shared outer building lobbies. Dual chrome cam locks keep upper and lower sections balanced and secure.',
+            description: '15 pairs with dual locks for family lobbies.',
             image: corridor5Image,
             alt: 'Modern sunlit residential corridor with wooden slat wall and a tall wall-mounted Metal Magic 5-shelf dual-lock steel shoe tower',
             desktopSpan: 'lg:col-span-7',
@@ -104,50 +100,36 @@ export const RealHomesSection: React.FC<RealHomesSectionProps> = ({
         },
     ];
 
-    const handleLoadInStudio = (slug: string, finishSlug?: string) => {
+    const handleConfigureAndQuote = (slug: string, finishSlug?: string) => {
         onQuickSelectModel(slug, finishSlug);
-        scrollToTarget('#configurator');
+        scrollToTarget('#quote-form');
     };
 
     return (
         <RevealSection
             id="real-homes"
             ariaLabelledby="real-homes-heading"
-            navTheme="ivory"
+            navTheme="white"
             deferred
-            className="bg-[#F3F0E9] text-[#191B1B] mm-section border-t border-[var(--border-subtle)]"
+            className="bg-[#FAFAF8] text-[#191B1B] mm-section border-t border-[var(--border-subtle)]"
         >
             <div className="mm-container">
-                {/* Editorial Header */}
-                <MotionReveal
-                    direction="up"
-                    className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end mb-12 lg:mb-16"
-                >
-                    <div className="lg:col-span-7 space-y-4">
-                        <span className="editorial-kicker">07 · Designed for Real Homes</span>
-                        <h2
-                            id="real-homes-heading"
-                            className="type-editorial text-[#191B1B]"
-                            style={{ maxWidth: '17ch' }}
-                        >
-                            Designed for Real Homes,{' '}
-                            <span className="italic font-normal text-[#4D5150]">
-                                Not Empty Showrooms.
+                {/* Minimal Header */}
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 pb-8 border-b border-[var(--border-subtle)]">
+                    <div className="space-y-3">
+                        <span className="editorial-kicker">06 · Real Homes</span>
+                        <h2 id="real-homes-heading" className="type-editorial text-[#141616]">
+                            Built for{' '}
+                            <span className="italic font-normal text-[#8F4524]">
+                                Real Apartments.
                             </span>
                         </h2>
                     </div>
 
-                    <div className="lg:col-span-5 space-y-3">
-                        <p className="text-sm sm:text-base text-[#4D5150] leading-relaxed max-w-[44ch]">
-                            From compact Mumbai apartment thresholds to full-height joint-family
-                            corridors, flush steel architecture adapts quietly to modern Indian
-                            interiors.
-                        </p>
-                        <div className="md:hidden font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#964D2B]">
-                            Swipe horizontally to explore spaces →
-                        </div>
+                    <div className="md:hidden font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#8F4524]">
+                        Swipe to explore →
                     </div>
-                </MotionReveal>
+                </div>
 
                 {/* MOBILE (< 768px): Dedicated Touch Horizontal Lookbook Snap Reel */}
                 <div className="md:hidden mm-snap-reel gap-4 -mx-[var(--container-pad)] px-[var(--container-pad)] pb-2">
@@ -193,15 +175,15 @@ export const RealHomesSection: React.FC<RealHomesSectionProps> = ({
                                     <button
                                         type="button"
                                         onClick={() =>
-                                            handleLoadInStudio(space.modelSlug, space.finishSlug)
+                                            handleConfigureAndQuote(space.modelSlug, space.finishSlug)
                                         }
                                         className="btn btn-ghost-light text-[10.5px] py-2.5 px-3"
                                     >
-                                        <Box
+                                        <SlidersHorizontal
                                             className="w-3.5 h-3.5 text-[#B9653D]"
                                             aria-hidden="true"
                                         />
-                                        <span>3D</span>
+                                        <span>Quote</span>
                                     </button>
                                 </div>
                             </div>
@@ -218,7 +200,7 @@ export const RealHomesSection: React.FC<RealHomesSectionProps> = ({
                             delay={(idx % 2) * 0.08}
                             className={`col-span-6 ${space.desktopSpan}`}
                         >
-                            <article className="group h-full flex flex-col bg-[#FAFAF8] border border-[var(--border-subtle)] rounded-[2px] overflow-hidden hover:border-[#191B1B]/25 transition-all duration-300">
+                            <article className="group h-full flex flex-col bg-[#F3F0E9]/55 border border-[var(--border-subtle)] rounded-[2px] overflow-hidden hover:border-[#191B1B]/28 hover:shadow-[var(--shadow-card-hover)] transition-all duration-300">
                                 <div className="relative overflow-hidden bg-[#E1DBD0]">
                                     <img
                                         src={space.image}
@@ -242,7 +224,7 @@ export const RealHomesSection: React.FC<RealHomesSectionProps> = ({
                                             {space.environment}
                                         </span>
                                         <h3 className="type-card text-[#191B1B]">{space.title}</h3>
-                                        <p className="text-sm text-[#4D5150] leading-relaxed max-w-[48ch]">
+                                        <p className="text-sm text-[#2B2E2D] leading-snug">
                                             {space.description}
                                         </p>
                                     </div>
@@ -258,15 +240,15 @@ export const RealHomesSection: React.FC<RealHomesSectionProps> = ({
                                         <button
                                             type="button"
                                             onClick={() =>
-                                                handleLoadInStudio(space.modelSlug, space.finishSlug)
+                                                handleConfigureAndQuote(space.modelSlug, space.finishSlug)
                                             }
-                                            className="inline-flex items-center gap-1.5 font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[#4D5150] hover:text-[#191B1B] cursor-pointer transition-colors"
+                                            className="inline-flex items-center gap-1.5 font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[#4D5150] hover:text-[#964D2B] cursor-pointer transition-colors"
                                         >
-                                            <Box
+                                            <SlidersHorizontal
                                                 className="w-3.5 h-3.5 text-[#B9653D]"
                                                 aria-hidden="true"
                                             />
-                                            <span>Load in 3D Studio</span>
+                                            <span>Configure &amp; Quote</span>
                                         </button>
                                     </div>
                                 </div>

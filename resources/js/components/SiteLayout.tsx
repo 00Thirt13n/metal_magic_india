@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { MotionConfig, motion } from 'framer-motion';
 import { Toaster } from 'sonner';
-import { Box, Check, FileText, LayoutGrid, ShoppingBag, X } from 'lucide-react';
+import { Check, FileText, Layers, LayoutGrid, ShoppingBag, X } from 'lucide-react';
 import type { AssetsManifest, FactoryInfo } from '@/types/metalmagic';
 import { LenisProvider, useMotionContext } from '@/components/LenisProvider';
 import { QuoteBagProvider, useQuoteBag } from '@/context/QuoteBagContext';
@@ -24,6 +24,7 @@ interface SiteLayoutProps {
     assets: AssetsManifest;
     factory: FactoryInfo;
     transparentOverHero?: boolean;
+    hideMobileDock?: boolean;
     children: React.ReactNode;
 }
 
@@ -100,18 +101,18 @@ const MobileBottomDock: React.FC = () => {
                 </Link>
 
                 <Link
-                    href="/#configurator"
+                    href="/#the-transformation"
                     onClick={(e) => {
                         if (isHome) {
                             e.preventDefault();
-                            scrollToTarget('#configurator');
+                            scrollToTarget('#the-transformation');
                         }
                     }}
-                    className="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-md text-[#D4D3CE] hover:text-white no-underline min-h-[48px]"
+                    className="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[2px] text-[#D4D3CE] hover:text-white no-underline min-h-[48px]"
                 >
-                    <Box className="w-4 h-4" aria-hidden="true" />
+                    <Layers className="w-4 h-4" aria-hidden="true" />
                     <span className="font-mono-tech text-[9.5px] uppercase tracking-[0.1em]">
-                        3D View
+                        Compare
                     </span>
                 </Link>
 
@@ -157,6 +158,7 @@ const SiteLayoutInner: React.FC<SiteLayoutProps> = ({
     assets,
     factory,
     transparentOverHero = false,
+    hideMobileDock = false,
     children,
 }) => {
     const brandLogo = assets.brands.logo_512 ?? assets.brands.emblem_192;
@@ -195,7 +197,7 @@ const SiteLayoutInner: React.FC<SiteLayoutProps> = ({
             <SiteFooter emblemSrc={brandLogo} factory={factory} />
 
             <QuoteBagDrawer factory={factory} />
-            <MobileBottomDock />
+            {!hideMobileDock && <MobileBottomDock />}
             <BagToast />
             <Toaster
                 position="bottom-right"

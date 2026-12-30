@@ -33,11 +33,11 @@ export const FinalStatementSection: React.FC = () => {
                         className="type-statement text-[#FAFAF8]"
                     >
                         Less Clutter.{' '}
-                        <span className="italic font-normal text-[#F3F0E9]">More Living.</span>
+                        <span className="italic font-normal text-[#E49A74]">More Living.</span>
                     </h2>
 
-                    <p className="mt-6 type-lead text-[var(--text-on-dark-muted)] max-w-[44ch]">
-                        Bring thoughtful design and everyday organisation into your home.
+                    <p className="mt-5 type-lead text-[#F0EEE8] max-w-[38ch]">
+                        Slim wall-mounted steel storage built for Indian homes.
                     </p>
 
                     <div className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 w-full sm:w-auto">

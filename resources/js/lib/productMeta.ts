@@ -169,11 +169,10 @@ export function getProductGallery(
             caption: `Wall-mounted installation preserving clear walkways and open floor skirting at 152 mm projection.`,
         },
         {
-            id: 'open-trays',
-            src: '/assets/products/studio-open-trays.webp',
+            id: 'open-trays-foyer',
+            src: '/assets/showcase/lifestyle-foyer-open-trays.webp',
             label: 'Open Trays',
-            caption: 'Synchronized tilt-out folded steel trays holding everyday sneakers, formal shoes, heels, and sandals.',
-            isStudioPlate: true,
+            caption: 'Synchronized 42° tilt-out folded steel trays open inside a bright foyer, storing everyday sneakers, formal shoes, heels, and sandals.',
         },
         {
             id: 'exploded-engineering',

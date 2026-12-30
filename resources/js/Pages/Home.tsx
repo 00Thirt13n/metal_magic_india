@@ -4,24 +4,23 @@ import type {
     AssetsManifest,
     FactoryInfo,
     FaqItem,
+    FeatureFlags,
+    HeroSlide,
     ProductFinish,
     ProductModel,
     QuoteConfirmation,
     SelectedConfig,
-    SequenceManifest,
-    StoryChapter,
     Testimonial,
 } from '@/types/metalmagic';
 import { SiteLayout } from '@/components/SiteLayout';
-import { useMotionContext } from '@/components/LenisProvider';
-import { CanvasSequenceHero } from '@/components/CanvasSequenceHero';
+import { HeroCarouselSection } from '@/components/HeroCarouselSection';
 import { EditorialProblemSection } from '@/components/EditorialProblemSection';
 import { TransformationSection } from '@/components/TransformationSection';
 import { CollectionGridSection } from '@/components/CollectionGridSection';
 import { ProductDesignStorySection } from '@/components/ProductDesignStorySection';
 import { CraftsmanshipEditorialSection } from '@/components/CraftsmanshipEditorialSection';
-import { ConfiguratorSection } from '@/components/ConfiguratorSection';
 import { RealHomesSection } from '@/components/RealHomesSection';
+import { TestimonialsSection } from '@/components/TestimonialsSection';
 import { TrustConfidenceSection } from '@/components/TrustConfidenceSection';
 import { FinalStatementSection } from '@/components/FinalStatementSection';
 import { QuoteFormSection } from '@/components/QuoteFormSection';
@@ -29,10 +28,10 @@ import { QuoteFormSection } from '@/components/QuoteFormSection';
 interface HomePageProps {
     models: ProductModel[];
     finishes: ProductFinish[];
-    chapters: StoryChapter[];
     testimonials: Testimonial[];
     faqs: FaqItem[];
-    sequenceManifest: SequenceManifest;
+    heroSlides: HeroSlide[];
+    features?: FeatureFlags;
     assets: AssetsManifest;
     factory: FactoryInfo;
     flash?: {
@@ -44,14 +43,13 @@ interface HomePageProps {
 const HomeInner: React.FC<HomePageProps> = ({
     models,
     finishes,
-    chapters,
+    testimonials,
     faqs,
-    sequenceManifest,
+    heroSlides,
     factory,
     assets,
 }) => {
     const { props } = usePage<HomePageProps>();
-    const { scrollToTarget } = useMotionContext();
 
     const defaultModel = useMemo(
         () => models.find((m) => m.slug === '3-shelf-foyer') ?? models[0],
@@ -89,10 +87,6 @@ const HomeInner: React.FC<HomePageProps> = ({
         [finishes, models]
     );
 
-    const handleLockInAndQuote = useCallback(() => {
-        scrollToTarget('#quote-form');
-    }, [scrollToTarget]);
-
     const handleBulkRequest = useCallback(() => {
         setConfig((prev) => ({
             ...prev,
@@ -117,15 +111,6 @@ const HomeInner: React.FC<HomePageProps> = ({
         [faqs]
     );
 
-    const selectedModel = useMemo(
-        () => models.find((m) => m.id === config.modelId) ?? defaultModel,
-        [config.modelId, defaultModel, models]
-    );
-    const selectedFinish = useMemo(
-        () => finishes.find((f) => f.id === config.finishId) ?? defaultFinish,
-        [config.finishId, defaultFinish, finishes]
-    );
-
     const foyerImage = assets.showcase.foyer_3shelf || '/assets/showcase/lifestyle-foyer-3shelf.webp';
     const foyerBeforeImage = assets.showcase.foyer_before || '/assets/showcase/foyer-before.webp';
     const problemImage = assets.showcase.problem_entryway || '/assets/showcase/problem-entryway.webp';
@@ -147,42 +132,31 @@ const HomeInner: React.FC<HomePageProps> = ({
                 <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
             </Head>
 
-            {/* SECTION 01 — PINNED 300-FRAME 3D SCROLLYTELLING HERO */}
-            <CanvasSequenceHero
-                chapters={chapters}
+            {/* HERO — OPTIMIZED ARCHITECTURAL SHOWCASE CAROUSEL (Deep Charcoal) */}
+            <HeroCarouselSection
+                slides={heroSlides}
                 models={models}
                 finishes={finishes}
-                sequenceManifest={sequenceManifest}
-                onSelectVariant={handleQuickSelectModel}
-                selectedModelSlug={selectedModel?.slug ?? '3-shelf-foyer'}
-                selectedFinishSlug={selectedFinish?.slug ?? 'dual-tone-white-charcoal'}
+                factory={factory}
+                onSelectSlideConfig={handleQuickSelectModel}
             />
 
-            {/* SECTION 02 — THE PROBLEM (Warm Ivory · Editorial Entryway Narrative) */}
+            {/* SECTION 01 — THE PROBLEM (Warm Ivory · Editorial Entryway Narrative) */}
             <EditorialProblemSection problemImage={problemImage} />
 
-            {/* SECTION 03 — THE TRANSFORMATION (Deep Charcoal · Interactive Before/After Slider) */}
+            {/* SECTION 02 — THE TRANSFORMATION (Deep Charcoal · Interactive Before/After Slider) */}
             <TransformationSection beforeImage={foyerBeforeImage} afterImage={foyerImage} />
 
-            {/* SECTION 04 — THE PRODUCT COLLECTION (Soft White · Asymmetric Curated Gallery) */}
+            {/* SECTION 03 — THE PRODUCT COLLECTION (Soft White · Asymmetric Curated Gallery) */}
             <CollectionGridSection models={models} finishes={finishes} />
 
-            {/* SECTION 05 — PRODUCT DESIGN STORY (Graphite · Coordinate-Locked SVG + Tilt Study) */}
+            {/* SECTION 04 — PRODUCT DESIGN STORY (Graphite · Coordinate-Locked SVG + Tilt Study) */}
             <ProductDesignStorySection />
 
-            {/* SECTION 06 — CRAFTSMANSHIP EDITORIAL (Warm Ivory · Built for Ten Monsoons) */}
+            {/* SECTION 05 — CRAFTSMANSHIP EDITORIAL (Warm Ivory · Built for Ten Monsoons) */}
             <CraftsmanshipEditorialSection />
 
-            {/* SECTION 07 — 3D STUDIO (Deep Charcoal · Flagship Interactive 3D Centerpiece) */}
-            <ConfiguratorSection
-                models={models}
-                finishes={finishes}
-                config={config}
-                onChangeConfig={handleChangeConfig}
-                onLockInAndQuote={handleLockInAndQuote}
-            />
-
-            {/* SECTION 08 — DESIGNED FOR REAL HOMES (Warm Ivory · Contextual Interiors & Mobile Reel) */}
+            {/* SECTION 06 — DESIGNED FOR REAL HOMES (Soft White · Contextual Interiors & Mobile Reel) */}
             <RealHomesSection
                 foyerImage={foyerImage}
                 corridor4Image={corridor4Image}
@@ -191,14 +165,17 @@ const HomeInner: React.FC<HomePageProps> = ({
                 onQuickSelectModel={handleQuickSelectModel}
             />
 
-            {/* SECTION 09 — TRUST & CUSTOMER CONFIDENCE (Soft White · Factory, Mounting, Support & FAQ) */}
+            {/* SECTION 07 — VERIFIED HOMES & TRADE VOICES (Deep Charcoal · Customer Reviews) */}
+            <TestimonialsSection testimonials={testimonials} factory={factory} />
+
+            {/* SECTION 08 — TRUST & CUSTOMER CONFIDENCE (Soft White · Factory, Mounting, Support & FAQ) */}
             <TrustConfidenceSection
                 factory={factory}
                 faqs={faqs}
                 onRequestBulkQuote={handleBulkRequest}
             />
 
-            {/* SECTION 10 — FINAL BRAND STATEMENT (Deep Charcoal · Minimal Editorial Statement) */}
+            {/* FINAL BRAND STATEMENT (Deep Charcoal · Minimal Editorial Statement) */}
             <FinalStatementSection />
 
             {/* DIRECT MUMBAI FACTORY QUOTE DESK (Warm Ivory · Preserves All Quote & Bag Commerce) */}
@@ -209,9 +186,9 @@ const HomeInner: React.FC<HomePageProps> = ({
                 config={config}
                 onChangeConfig={handleChangeConfig}
                 initialConfirmation={props.flash?.quoteConfirmation ?? null}
-                kicker="Direct Sakinaka Factory Desk"
-                heading="Configure Your Direct Factory Quote."
-                subheading="Receive confirmed INR factory pricing, free wall-matched anchor hardware, and 48-hour Mumbai dispatch timelines directly from our workshop desk."
+                kicker="Direct Factory Desk"
+                heading="Get Your Factory Quote."
+                subheading="Instant INR estimate with free wall anchors and 48-hour Mumbai dispatch."
             />
         </>
     );

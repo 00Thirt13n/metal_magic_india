@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 @php
-    // Branded boot splash: public storefront only (admin console loads without it).
-    $showBootSplash = ! request()->is('admin', 'admin/*');
+    // Branded boot splash is disabled by default so the Hero Carousel paints immediately (best LCP).
+    $showBootSplash = (bool) config('metalmagic.features.boot_splash', false) && ! request()->is('admin', 'admin/*');
     $splashLogo = (string) config('metalmagic.assets.brands.logo_512', '/assets/brands/mm-logo-512.webp');
 @endphp
 <html lang="en" @class(['mm-preloading' => $showBootSplash])>
@@ -58,8 +58,15 @@
     <script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 
     @if(request()->is('/'))
-        {{-- Preload High-Priority Hero Sequence Poster (LCP Candidate) --}}
-        <link rel="preload" as="image" href="/assets/sequence/hero-poster.webp" type="image/webp" fetchpriority="high">
+        {{-- Preload High-Priority Responsive Hero Carousel Slide 1 (LCP Candidate) --}}
+        <link
+            rel="preload"
+            as="image"
+            type="image/avif"
+            imagesrcset="/assets/hero/hero-01-foyer-640w.avif 640w, /assets/hero/hero-01-foyer-1024w.avif 1024w, /assets/hero/hero-01-foyer-1600w.avif 1600w"
+            imagesizes="100vw"
+            fetchpriority="high"
+        >
     @endif
 
     {{-- Three-Part Architectural Typography: Cormorant Garamond (Display) + Manrope (Interface) + IBM Plex Mono (Technical) --}}

@@ -13,10 +13,10 @@
   --mm-graphite: #252727;
   --mm-charcoal: #191B1B;
   --mm-charcoal-deep: #131515;
-  --mm-metallic: #A8AAA7;
+  --mm-metallic: #C9CBC7;
   --mm-copper: #B9653D;
   --mm-copper-deep: #964D2B;
-  --mm-copper-light: #D38660;
+  --mm-copper-light: #E49A74;
 
   /* Semantic Surface Tokens */
   --canvas: #F3F0E9;
@@ -28,28 +28,28 @@
   --panel-dark: #252727;
   --panel-dark-hover: #2E3131;
 
-  /* Accent & Ink Tokens (WCAG AA/AAA Contrast Calibrated) */
+  /* Accent & Ink Tokens (Crisp High-Contrast Calibration — Zero Washed-Out Text) */
   --primary: #191B1B;
   --primary-hover: #2C2F2F;
   --accent: #B9653D;
-  --accent-text: #964D2B;
-  --accent-hover: #964D2B;
-  --accent-warm: #D38660;
-  --accent-soft: rgba(185, 101, 61, 0.11);
+  --accent-text: #8F4524;
+  --accent-hover: #8F4524;
+  --accent-warm: #E49A74;
+  --accent-soft: rgba(185, 101, 61, 0.12);
   --steel-accent: #3A4B56;
 
   /* Typography Ink & Hairline Architectural Rules */
-  --text-primary: #191B1B;
-  --text-secondary: #4D5150;
-  --text-muted: #6C706E;
+  --text-primary: #141616;
+  --text-secondary: #2B2E2D;
+  --text-muted: #4A4E4C;
   --text-on-dark: #FAFAF8;
-  --text-on-dark-secondary: #D4D3CE;
-  --text-on-dark-muted: #A8AAA7;
+  --text-on-dark-secondary: #F0EEE8;
+  --text-on-dark-muted: #D2D4D0;
 
-  --border-subtle: rgba(25, 27, 27, 0.11);
-  --border-interactive: rgba(25, 27, 27, 0.25);
-  --border-dark-subtle: rgba(243, 240, 233, 0.13);
-  --border-dark-interactive: rgba(243, 240, 233, 0.28);
+  --border-subtle: rgba(25, 27, 27, 0.14);
+  --border-interactive: rgba(25, 27, 27, 0.34);
+  --border-dark-subtle: rgba(243, 240, 233, 0.16);
+  --border-dark-interactive: rgba(243, 240, 233, 0.34);
 
   /* Three-Part Typography System */
   --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
@@ -817,6 +817,91 @@ dialog::backdrop {
   z-index: 25;
 }
 
+/* ============================================================================
+   HERO & PRODUCT CAROUSEL (MODERN WEB GUIDANCE: SCROLL-SNAP + CSS ORDER LOOPING)
+   ============================================================================ */
+.mm-hero-carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: manipulation;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mm-hero-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.mm-hero-carousel-track > * {
+  flex: 0 0 100%;
+  width: 100%;
+  scroll-snap-align: center;
+}
+
+/* Continuous CSS order parking (zero DOM cloning) with sibling-count() fallback */
+.mm-hero-carousel-track > :first-child {
+  order: clamp(0, var(--current) - (var(--children-count, sibling-count()) - 3), 1);
+}
+
+.mm-hero-carousel-track > :last-child {
+  order: calc(-1 * clamp(0, 2 - var(--current), 1));
+}
+
+.mm-carousel-arrow {
+  touch-action: manipulation;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes mm-carousel-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mm-hero-carousel-track,
+  .mm-pdp-carousel-track {
+    scroll-behavior: smooth;
+  }
+
+  .mm-carousel-progress-fill {
+    animation: mm-carousel-progress var(--carousel-duration, 6200ms) linear both;
+  }
+}
+
+/* Product Detail Touch Scroll-Snap Gallery Carousel */
+.mm-pdp-carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: manipulation;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mm-pdp-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.mm-pdp-carousel-track > * {
+  flex: 0 0 100%;
+  width: 100%;
+  scroll-snap-align: center;
+}
+
 /* Subtle metallic grain overlay for dark architectural sections */
 .mm-dark-surface-grain {
   background-image: radial-gradient(
@@ -1268,45 +1353,49 @@ dialog::backdrop {
     min-height: 48px;
     padding: 0.72rem 0.95rem;
     font-family: inherit;
-    font-size: max(1rem, 0.9375rem);
+    font-size: max(1rem, 0.95rem);
     line-height: 1.4;
-    color: var(--mm-charcoal);
-    background-color: #F3F0E9;
-    border: 1.5px solid rgba(25, 27, 27, 0.16);
-    border-radius: 6px;
+    color: var(--text-primary);
+    background-color: #FFFFFF;
+    border: 1.5px solid rgba(25, 27, 27, 0.32);
+    border-radius: 2px;
     transition:
-      border-color 180ms ease,
-      background-color 180ms ease,
-      box-shadow 180ms ease;
+      border-color 160ms ease,
+      background-color 160ms ease,
+      box-shadow 160ms ease;
   }
 
   .mm-modern-input.has-icon {
-    padding-left: 2.75rem;
+    padding-left: 2.7rem;
   }
 
   .mm-modern-input.has-phone-prefix {
-    padding-left: 5.25rem;
+    padding-left: 5.15rem;
   }
 
   .mm-modern-input.has-trailing {
     padding-right: 2.5rem;
   }
+
+  .mm-choice-card:focus-within {
+    outline: 2.5px solid #B9653D;
+    outline-offset: 2px;
+  }
 }
 
 .mm-modern-input::placeholder {
-  color: #848886;
+  color: #646866;
 }
 
 .mm-modern-input:hover:not(:disabled) {
-  border-color: rgba(185, 101, 61, 0.5);
-  background-color: #FAFAF8;
+  border-color: #191B1B;
 }
 
 .mm-modern-input:focus {
   outline: none;
   background-color: #FFFFFF;
-  border-color: #B9653D;
-  box-shadow: 0 0 0 3px rgba(185, 101, 61, 0.18);
+  border-color: #191B1B;
+  box-shadow: 0 0 0 3px rgba(185, 101, 61, 0.22);
 }
 
 .mm-modern-input.is-error,
